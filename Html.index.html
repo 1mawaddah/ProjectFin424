@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#231A16"><meta name="color-scheme" content="dark">
+<title>The Market Investigation — Case 221026</title>
+<style>
+:root{
+--co:#231A16;--ds:#3A1412;--cf:#5D5249;--go:#847768;--ct:#A7A097;
+--iv:#E6DECF;--ink:#5B1C18;--thread:#8E352B;--manila:#A99D86;
+--disp:'Cormorant Garamond','DM Serif Display','Playfair Display','Didot','Bodoni 72','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+--serif:'Cormorant Garamond','Playfair Display','Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+--sans:Inter,'Helvetica Neue',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+--mono:'IBM Plex Mono','Courier New',Courier,ui-monospace,Menlo,monospace;
+--hand:'Segoe Script','Bradley Hand','Snell Roundhand','Brush Script MT','Apple Chancery',cursive;
+--fibre:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .13 0 0 0 0 .09 0 0 0 0 .06 0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+--mottle:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .08 0 0 0 .9 -.18'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+--wood:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='500'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.005 .09' numOctaves='4' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .02 0 0 0 0 .01 0 0 0 0 .01 0 0 0 1.4 -.35'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+--felt:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .44 0 0 0 .22 0'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120c0a;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--sans);color:var(--iv)}
+#viewport{position:fixed;inset:0;background:#120c0a;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:50% 50%;overflow:hidden;background:var(--co);isolation:isolate}
+#world{position:absolute;inset:0}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden;background:var(--co);isolation:isolate}
+.scene.active{visibility:visible}
+.cam{position:absolute;inset:0;transform-origin:50% 50%;transition:transform 1.2s cubic-bezier(.6,0,.2,1)}
+#stage.instant,#stage.instant *{transition-duration:0s!important;transition-delay:0s!important;animation-duration:.001s!important;animation-delay:0s!important}
+.mono{font-family:var(--mono)}
+.abs{position:absolute}
+button{font:inherit;color:inherit}
+
+/* atmosphere */
+#grain{position:absolute;inset:-60px;pointer-events:none;z-index:50;background:var(--felt);opacity:.55;mix-blend-mode:overlay;animation:grain 1s steps(5) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-18px,9px)}40%{transform:translate(12px,-14px)}60%{transform:translate(-8px,-20px)}80%{transform:translate(16px,12px)}100%{transform:translate(0,0)}}
+#vig{position:absolute;inset:0;pointer-events:none;z-index:49;background:radial-gradient(ellipse at 50% 50%,transparent 48%,rgba(10,6,5,.62) 100%)}
+#flash{position:absolute;inset:0;pointer-events:none;z-index:48;background:#e6decf;opacity:0}
+#world.shake{animation:shake .46s linear}
+@keyframes shake{0%{transform:translate(0,0)}12%{transform:translate(-9px,6px)}24%{transform:translate(8px,-7px)}38%{transform:translate(-6px,-4px)}52%{transform:translate(5px,5px)}68%{transform:translate(-3px,2px)}84%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}
+#world.shake.big{animation:shakeB .6s linear}
+@keyframes shakeB{0%{transform:translate(0,0)}10%{transform:translate(-16px,11px)}22%{transform:translate(14px,-12px)}36%{transform:translate(-11px,-7px)}50%{transform:translate(8px,8px)}66%{transform:translate(-5px,4px)}82%{transform:translate(3px,-2px)}100%{transform:translate(0,0)}}
+
+/* chrome inside stage */
+#hudL{position:absolute;left:56px;bottom:20px;z-index:60;font-family:var(--mono);font-size:15px;letter-spacing:.14em;color:var(--ct);display:flex;align-items:center;gap:18px;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#segs{display:flex;gap:6px}
+#segs i{display:block;width:44px;height:4px;background:rgba(167,160,151,.28);position:relative;overflow:hidden}
+#segs i b{position:absolute;inset:0;background:var(--ct);transform-origin:0 50%;transform:scaleX(0);transition:transform .5s}
+#segs i.on b{transform:scaleX(1)}
+#srcnote{position:absolute;right:56px;bottom:20px;z-index:60;font-family:var(--mono);font-size:14px;letter-spacing:.06em;color:var(--ct);opacity:.75;text-shadow:0 1px 3px rgba(0,0,0,.85);max-width:900px;text-align:right}
+#timer{position:absolute;right:56px;top:22px;z-index:61;font-family:var(--mono);font-size:17px;letter-spacing:.1em;color:var(--iv);background:rgba(20,13,10,.82);border:1px solid var(--cf);padding:8px 14px;display:none;cursor:pointer}
+#timer.on{display:block}
+#timer em{font-style:normal;color:var(--ct);opacity:.8}
+#notes{position:absolute;left:0;right:0;bottom:0;z-index:70;background:linear-gradient(to top,rgba(20,13,10,.97) 70%,rgba(20,13,10,.0));padding:70px 120px 64px;display:none;font-family:var(--serif);font-size:30px;line-height:1.35;color:var(--iv)}
+#notes.on{display:block}
+#notes h6{margin:0 0 8px;font:500 15px var(--mono);letter-spacing:.18em;color:var(--go);text-transform:uppercase}
+#hint{position:absolute;left:50%;top:50%;z-index:90;transform:translate(-50%,-50%);font-family:var(--mono);font-size:22px;letter-spacing:.2em;color:var(--iv);background:rgba(20,13,10,.85);padding:14px 26px;border:1px solid var(--go);opacity:0;pointer-events:none;transition:opacity .3s}
+#hint.on{opacity:1}
+
+/* dock (unscaled) */
+#dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:200;display:flex;gap:0;background:rgba(24,16,13,.94);border:1px solid var(--cf);font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:0;transition:opacity .35s;max-width:98vw;flex-wrap:wrap;justify-content:center}
+#dock.show{opacity:1}
+#dock button{background:none;border:0;border-right:1px solid var(--cf);padding:9px 12px;color:var(--ct);cursor:pointer;font-family:inherit;font-size:inherit;letter-spacing:inherit;text-transform:inherit;display:flex;align-items:center;gap:6px;min-height:36px}
+#dock button:last-child{border-right:0}
+#dock button:hover,#dock button.on{background:var(--ds);color:var(--iv)}
+#dock svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
+body.idle{cursor:none}
+
+/* paper */
+.paper{background-color:var(--ct);background-image:var(--fibre),var(--mottle),linear-gradient(140deg,rgba(255,250,240,.16),rgba(0,0,0,.10));color:var(--co);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 2px 3px rgba(0,0,0,.4),0 22px 44px -6px rgba(0,0,0,.65)}
+.paper.lt{background-color:#b6afa2}
+.paper.old{background-color:#9a9285}
+.mono-l{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase}
+.pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:5;filter:drop-shadow(3px 6px 4px rgba(0,0,0,.5))}
+.pin svg{width:100%;height:100%;display:block}
+.clip{position:absolute;width:44px;height:110px;z-index:6;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.45))}
+.tape{position:absolute;width:120px;height:36px;background:rgba(190,182,166,.55);box-shadow:0 1px 3px rgba(0,0,0,.3);backdrop-filter:blur(.5px)}
+.redact{display:inline-block;background:#120b09;color:transparent;height:1em;vertical-align:-.12em;border-radius:1px}
+.hand{font-family:var(--hand);color:var(--ink);transform:rotate(-3deg)}
+
+/* stamps */
+.stamp{position:absolute;pointer-events:none;z-index:40;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;--r:-8deg}
+.stamp .st{display:block;font-family:var(--mono);font-weight:700;letter-spacing:.13em;color:var(--ink);border:6px double var(--ink);padding:.14em .52em .1em;text-transform:uppercase;white-space:nowrap;line-height:1.1;filter:url(#ink);text-align:center}
+.stamp .st small{display:block;font-size:.26em;letter-spacing:.3em;font-weight:500;margin-top:.25em;border-top:2px solid var(--ink);padding-top:.3em}
+.stamp.hit{animation:slam .5s cubic-bezier(.2,.85,.25,1) forwards}
+.stamp.pre{opacity:.93;transform:rotate(var(--r))}
+@keyframes slam{0%{opacity:0;transform:translateY(-150px) scale(2.3) rotate(calc(var(--r) - 9deg))}52%{opacity:.96;transform:translateY(0) scale(.95) rotate(var(--r))}72%{opacity:.94;transform:scale(1.03) rotate(var(--r))}100%{opacity:.93;transform:scale(1) rotate(var(--r))}}
+.bump{animation:bump .5s ease-out}
+@keyframes bump{0%{transform:translateY(0)}20%{transform:translateY(5px) scale(.995)}50%{transform:translateY(-1px)}100%{transform:translateY(0)}}
+
+/* typed */
+.tw{font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.tw::after{content:'';display:inline-block;width:.55em;height:1em;background:currentColor;vertical-align:-.12em;margin-left:.1em;opacity:0}
+.tw.cur::after{opacity:.85;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* generic reveal */
+[data-s]{opacity:0;transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+[data-s].in{opacity:1}
+.sh[data-s]{transform:translateY(26px)}
+.sh[data-s].in{transform:none}
+.wr{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em;margin-bottom:-.12em}
+.wr>span{display:inline-block;transform:translateY(105%);transition:transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*70ms)}
+.in .wr>span,.wr.in>span{transform:none}
+
+/* desk */
+.desk{background:radial-gradient(ellipse 80% 75% at 50% 52%,#3b2a20 0%,#2a1d16 48%,#150e0b 100%)}
+.desk::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--wood);opacity:.8;mix-blend-mode:multiply}
+.desk::after{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 478px,rgba(0,0,0,.22) 478px 481px,rgba(255,235,210,.025) 481px 483px)}
+.spot{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 50% 64% at 50% 54%,rgba(198,184,160,.34) 0%,rgba(160,144,120,.15) 40%,rgba(0,0,0,0) 72%);mix-blend-mode:screen;opacity:0;transition:opacity 1.8s ease}
+.spot.on,.spot.lit{opacity:1}
+.ring{position:absolute;border-radius:50%;border:5px solid rgba(10,5,3,.22);box-shadow:inset 0 0 8px rgba(10,5,3,.18);filter:blur(.6px)}
+.src{position:absolute;font:14px var(--mono)}
+
+/* ===== FOLDER ===== */
+.fw{position:absolute;width:820px;height:600px;perspective:2600px;perspective-origin:40% 40%;transition:transform 1.4s cubic-bezier(.55,.05,.2,1),opacity 1s}
+.fold{position:absolute;inset:0;transform-style:preserve-3d}
+.f-shadow{position:absolute;left:14px;top:56px;width:800px;height:540px;background:rgba(0,0,0,.7);filter:blur(30px);transform:translateZ(-1px)}
+.f-edge{position:absolute;left:0;top:40px;width:820px;height:560px;background:#d0c8b7;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.f-edge.e1{transform:translate(7px,5px) rotate(.5deg)}
+.f-edge.e2{transform:translate(11px,8px) rotate(-.4deg);background:#b3ab9c}
+.f-back{position:absolute;left:0;top:40px;width:820px;height:560px;background-color:var(--manila);background-image:var(--fibre),var(--mottle),linear-gradient(165deg,#b4a88f,#9f937c 55%,#8c8068);border-radius:4px 4px 6px 6px;box-shadow:1px 1px 0 #7d715c,2px 2px 0 #736852,3px 4px 0 #6a5f4b,4px 6px 0 #605643,0 3px 6px rgba(0,0,0,.4)}
+.f-back::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 70px rgba(70,48,25,.4);border-radius:inherit;pointer-events:none}
+.f-tab{position:absolute;left:520px;top:-44px;width:250px;height:48px;background-color:var(--manila);background-image:var(--fibre),linear-gradient(165deg,#b4a88f,#9a8e77);clip-path:polygon(0 100%,5% 12%,10% 0,90% 0,95% 12%,100% 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font:500 17px var(--mono);letter-spacing:.2em;color:#3a2d22}
+.f-docs{position:absolute;inset:0;transform:translateZ(1px)}
+.sheet{position:absolute;background-color:#b8b1a4;background-image:var(--fibre),var(--mottle);box-shadow:0 1px 3px rgba(0,0,0,.4),1px 1px 0 #8a8377;color:var(--co);overflow:hidden}
+.sheet.s1{left:20px;top:58px;width:776px;height:520px;transform:rotate(-1.2deg);background-color:#a49d90}
+.sheet.s2{left:30px;top:50px;width:772px;height:524px;transform:rotate(.9deg);background-color:#aea799}
+.sheet.top{left:26px;top:44px;width:768px;height:530px;background-color:#bcb5a8}
+.f-cover{position:absolute;left:0;top:40px;width:820px;height:560px;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.55,.05,.2,1);transform:translateZ(3px)}
+.fw.open .f-cover{transform:translateZ(3px) rotateY(-172deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:var(--manila);background-image:var(--fibre),var(--mottle),linear-gradient(160deg,#b7ab92,#a79b83 50%,#938770);border-radius:3px 6px 5px 4px;box-shadow:1px 1px 0 #7d715c,2px 2px 0 #736852,3px 3px 0 #6a5f4b}
+.face::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 80px rgba(70,48,25,.42),inset 8px 0 14px -6px rgba(60,40,20,.5)}
+.face.inside{transform:rotateY(180deg);background-image:var(--fibre),var(--mottle),linear-gradient(200deg,#a2967e,#8f8470)}
+.face .crease{position:absolute;left:0;top:0;bottom:0;width:26px;background:linear-gradient(90deg,rgba(60,40,20,.35),rgba(255,240,210,.08) 50%,transparent)}
+.f-label{position:absolute;left:44px;top:42px;width:420px;background:#c4bdae;background-image:var(--fibre);border:1px solid #8b8473;padding:12px 16px;font:500 14px/1.55 var(--mono);letter-spacing:.1em;color:#2a2018;text-transform:uppercase;box-shadow:0 2px 3px rgba(0,0,0,.3);transform:rotate(-.6deg)}
+.f-label b{display:block;font-weight:600;font-size:15px;color:var(--ink);letter-spacing:.14em}
+.f-title{position:absolute;left:44px;right:44px;top:190px;font-family:var(--disp);font-weight:600;font-size:82px;line-height:.98;letter-spacing:.03em;color:#2b2019;text-shadow:0 1px 0 rgba(255,245,220,.35),0 -1px 0 rgba(0,0,0,.22);text-transform:uppercase}
+.f-rule{position:absolute;left:44px;right:44px;top:372px;border-top:2px solid #3a2d22;border-bottom:1px solid #3a2d22;height:6px;opacity:.7}
+.f-case{position:absolute;left:44px;top:396px;font:600 30px var(--mono);letter-spacing:.22em;color:#2b2019}
+.f-hand{position:absolute;right:56px;top:380px;font-family:var(--hand);font-size:50px;color:var(--ink);transform:rotate(-5deg);opacity:.92}
+.f-sub{position:absolute;left:44px;top:452px;font:italic 500 27px var(--serif);color:#33271e}
+.f-team{position:absolute;left:44px;bottom:22px;font:500 13px var(--mono);letter-spacing:.12em;color:#4a3b2e;text-transform:uppercase}
+.f-clip{left:690px;top:-26px}
+
+/* ===== SCENE-SPECIFIC ===== */
+/* s1 */
+#s1tw{left:92px;top:74px;font-size:36px;line-height:1.55;color:var(--iv);transition:opacity 1s}
+#s1tw>div{height:56px}
+#s1tw.dim{opacity:.38}
+#fw1{left:550px;top:230px;transform:translate(0,-900px) rotate(6deg);opacity:0}
+#fw1.here{transform:none;opacity:1;transition:transform .7s cubic-bezier(.12,.8,.2,1),opacity .15s}
+#fw1.here.right{transform:translateX(410px)}
+#fw1.here.settle{transition:transform 1.4s cubic-bezier(.55,.05,.2,1)}
+.dos{padding:24px 34px;height:100%;position:relative}
+.dos .hd{display:flex;justify-content:space-between;font:500 14px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#4a3f35;border-bottom:1px solid rgba(35,26,22,.5);padding-bottom:10px}
+.dos .dt{font:700 18px var(--mono);letter-spacing:.2em;margin:14px 0 0;color:#2a2018}
+.dos .big{font-family:var(--disp);font-weight:600;font-size:74px;line-height:1;letter-spacing:.01em;color:var(--co);margin:2px 0 12px;white-space:nowrap}
+.rec{display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(35,26,22,.45);padding:7px 0 5px;position:relative}
+.rec .nm{font:600 24px var(--mono);letter-spacing:.14em}
+.rec .nm small{display:block;font:500 14px var(--mono);letter-spacing:.1em;color:#52473d;margin-top:2px}
+.rec .v{font-family:var(--disp);font-weight:700;font-size:64px;line-height:1;letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums}
+.rec.up .v{color:var(--ink)}
+.oval{position:absolute;right:-14px;top:-2px;width:330px;height:92px;overflow:visible}
+.oval path,.ink path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+#dim1{position:absolute;inset:0;background:rgba(14,9,7,.86);opacity:0;pointer-events:none;transition:opacity 1s;z-index:20}
+#dim1.on{opacity:1}
+#q1{position:absolute;left:150px;right:150px;top:300px;z-index:30;text-align:center;pointer-events:none}
+#q1 .lab{font:500 20px var(--mono);letter-spacing:.34em;color:var(--go);margin-bottom:30px;opacity:0;transition:opacity .8s}
+#q1 .q{font-family:var(--disp);font-style:italic;font-weight:500;font-size:96px;line-height:1.08;color:var(--iv)}
+#q1 .q .wr{margin:0 .12em}
+#q1 .q em{color:#c9a79a;font-style:italic}
+#q1.on .lab{opacity:1}
+
+/* s2 */
+#s2title{left:96px;top:44px;font-family:var(--disp);font-weight:500;font-size:100px;line-height:.95;color:var(--iv);letter-spacing:-.005em}
+#s2title em{display:block;font-style:italic;font-size:.5em;color:var(--go);margin-top:8px;letter-spacing:.02em;font-weight:500}
+.subj{position:absolute;opacity:0;transition:opacity .2s,transform .95s cubic-bezier(.16,.84,.24,1)}
+.subj.in{opacity:1}
+#subA{left:86px;top:318px;width:540px;height:590px;transform:translate(-700px,120px) rotate(-14deg)}
+#subA.in{transform:rotate(-2.6deg)}
+#subB{left:700px;top:340px;width:560px;height:500px;transform:translate(0,-900px) rotate(8deg)}
+#subB.in{transform:rotate(1.2deg)}
+#subC{left:1330px;top:330px;width:520px;height:540px;transform:translate(800px,160px) rotate(16deg)}
+#subC.in{transform:rotate(3deg)}
+.subj .lbl{font:600 15px var(--mono);letter-spacing:.3em;color:var(--ink)}
+.subj h3{margin:4px 0 0;font-family:var(--disp);font-weight:700;font-size:80px;line-height:.95;letter-spacing:.005em}
+.subj p{font:500 21px/1.38 var(--sans);margin:12px 0 0}
+.fld{font:500 14px/1.9 var(--mono);letter-spacing:.1em;text-transform:uppercase;border-top:1px solid rgba(35,26,22,.45);margin-top:14px;padding-top:6px}
+.fld div{display:flex;justify-content:space-between}
+.photo{position:absolute;background:#c9c2b4;padding:10px 10px 28px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.photo svg{display:block;filter:grayscale(1) contrast(1.15) sepia(.35)}
+.etag{position:absolute;width:150px;height:62px;background:#bbb4a6;clip-path:polygon(16% 0,100% 0,100% 100%,16% 100%,0 50%);padding:8px 10px 0 34px;font:600 13px/1.25 var(--mono);letter-spacing:.1em;color:var(--co)}
+.etag::before{content:'';position:absolute;left:14px;top:26px;width:10px;height:10px;border-radius:50%;background:#2a1d16}
+#tape2{left:80px;top:925px;width:1760px;height:118px;opacity:0;transition:opacity .6s}
+#tape2.in{opacity:1}
+#tape2 .win{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(18,12,10,.8);border-top:2px solid var(--go);border-bottom:1px solid var(--cf)}
+#tape2 .lab{position:absolute;left:24px;top:16px;font:500 15px var(--mono);letter-spacing:.3em;color:var(--go)}
+#tape2 .date{position:absolute;left:24px;top:36px;font-family:var(--disp);font-weight:600;font-size:76px;line-height:1.05;color:var(--iv);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em;min-width:520px}
+#tape2 .rule{position:absolute;left:640px;right:0;top:64px;height:46px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+#tape2 .rule div{position:absolute;top:0;left:0;height:46px;width:3000px;background:repeating-linear-gradient(90deg,var(--go) 0 2px,transparent 2px 22px),repeating-linear-gradient(90deg,var(--ct) 0 3px,transparent 3px 154px);background-size:auto 16px,auto 36px;background-repeat:repeat-x;background-position:0 0,0 0}
+#tape2 .mid{position:absolute;left:1290px;top:52px;width:2px;height:60px;background:var(--iv)}
+#tape2 .info{position:absolute;right:26px;top:16px;font:500 15px var(--mono);letter-spacing:.14em;color:var(--ct);text-align:right}
+
+/* s3 */
+#s3title{left:96px;top:92px;font-family:var(--disp);font-weight:500;font-size:84px;line-height:.98;color:var(--iv)}
+#s3sub{left:100px;top:420px;font:500 19px/1.8 var(--mono);letter-spacing:.2em;color:var(--go);text-transform:uppercase}
+.ev{position:absolute;cursor:pointer;transition:transform .25s}
+.ev .doc{position:absolute;inset:0;opacity:0;transform:translateY(160px) rotateX(55deg) scale(.9);transform-origin:50% 100%;transition:opacity .45s,transform .9s cubic-bezier(.18,.85,.25,1);padding:20px 22px;overflow:hidden}
+.ev.in .doc{opacity:1;transform:none}
+.ev:hover{transform:translateY(-8px) scale(1.012)!important;z-index:30}
+.ev .env{position:absolute;left:-6px;right:-6px;bottom:-14px;height:46%;z-index:4;background:linear-gradient(180deg,#8c8171,#7a6f60);clip-path:polygon(0 0,50% 40%,100% 0,100% 100%,0 100%);opacity:0;transition:opacity .35s,transform .9s .25s;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.ev:not(.in) .env{opacity:1}
+.ev.in .env{opacity:0;transform:translateY(60px)}
+.ev .no{font:600 16px var(--mono);letter-spacing:.2em;color:var(--ink)}
+.ev h4{margin:3px 0 10px;font-family:var(--disp);font-weight:700;font-size:38px;line-height:1;letter-spacing:.005em}
+.ev .pg{position:absolute;left:22px;bottom:12px;font:500 13px var(--mono);letter-spacing:.12em;color:#52473d}
+.ev .insp{position:absolute;right:20px;bottom:10px;font:600 12px var(--mono);letter-spacing:.14em;color:var(--ink);opacity:0;transition:opacity .2s}
+.ev:hover .insp{opacity:1}
+table.t{border-collapse:collapse;width:100%;font:500 15px var(--mono);letter-spacing:.02em}
+table.t th{font-weight:600;font-size:12px;letter-spacing:.14em;text-align:right;border-bottom:1.5px solid rgba(35,26,22,.7);padding:3px 4px}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{text-align:right;padding:3px 4px;border-bottom:1px dotted rgba(35,26,22,.35)}
+#thread3{position:absolute;inset:0;pointer-events:none;z-index:25}
+#thread3 path{fill:none;stroke:var(--thread);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(1px 3px 2px rgba(0,0,0,.5))}
+.seq{position:absolute;z-index:26;width:46px;height:46px;border:3px solid var(--ink);border-radius:50%;background:rgba(182,175,162,.92);font:700 26px var(--hand);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#env3{left:100px;top:700px;width:520px;height:300px;transform:rotate(-2deg)}
+#env3 .flap{position:absolute;left:0;top:0;right:0;height:56%;background:linear-gradient(#9c9181,#8a7f70);clip-path:polygon(0 0,100% 0,50% 100%)}
+#env3 .tx{position:absolute;left:34px;right:34px;bottom:28px;font:500 17px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#2a2018}
+#env3 .tx b{font-family:var(--disp);font-size:36px;letter-spacing:0;display:block;text-transform:none;line-height:1}
+#insp{position:absolute;inset:0;z-index:80;background:rgba(12,8,6,.88);display:none;opacity:0;transition:opacity .35s}
+#insp.on{display:block}#insp.show{opacity:1}
+#insp .card{position:absolute;left:300px;top:70px;width:1320px;height:930px;padding:46px 56px;transform:scale(.55);opacity:0;transition:transform .6s cubic-bezier(.2,.85,.2,1),opacity .35s;overflow:hidden}
+#insp.show .card{transform:none;opacity:1}
+#insp h2{font-family:var(--disp);font-weight:700;font-size:64px;margin:4px 0 6px;line-height:1}
+#insp .x{position:absolute;right:26px;top:18px;font:600 15px var(--mono);letter-spacing:.2em;color:var(--ink);cursor:pointer}
+#insp .cols{display:flex;gap:40px;margin-top:18px}
+#insp .col{flex:1}
+#insp p{font:500 21px/1.5 var(--sans);margin:8px 0}
+#insp table.t{font-size:17px}
+#insp .fx{font:600 24px var(--mono);background:rgba(35,26,22,.1);padding:12px 18px;margin:12px 0;border-left:5px solid var(--ink)}
+
+/* s4 */
+#wall{position:absolute;left:0;top:0;width:4000px;height:1080px;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.55,.05,.2,1);background:radial-gradient(ellipse at 50% 50%,rgba(120,104,88,.16),transparent 70%),linear-gradient(#3a2e27,#2c221d);}
+#wall::before{content:'';position:absolute;inset:0;background:var(--felt);opacity:.9;mix-blend-mode:overlay}
+#wall::after{content:'';position:absolute;inset:0;background:var(--mottle);opacity:.5;mix-blend-mode:multiply}
+#thr4{position:absolute;left:0;top:0;width:4000px;height:1080px;z-index:3;pointer-events:none;overflow:visible}
+#thr4 path{fill:none;stroke:var(--thread);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1);filter:drop-shadow(1px 3px 2px rgba(0,0,0,.55))}
+#thr4 path.in{stroke-dashoffset:0}
+.evc{position:absolute;width:380px;z-index:4;opacity:.0;transform:scale(.94) rotate(var(--rot));transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1),filter .8s}
+.evc.seen{opacity:1;transform:rotate(var(--rot))}
+.evc.dimmed{filter:brightness(.62) saturate(.8)}
+.evc .tag{position:absolute;left:0;top:0;padding:6px 18px 6px 18px;background:#b9b2a5;font:600 15px var(--mono);letter-spacing:.2em;color:var(--ink);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.evc .dtt{position:absolute;left:24px;top:34px;font-family:var(--disp);font-weight:700;font-size:50px;line-height:1;letter-spacing:-.005em}
+.evc .dtt small{font:500 16px var(--mono);letter-spacing:.18em;margin-left:10px;color:#52473d}
+.evc .bd{font:500 20px/1.34 var(--sans);margin:6px 0 4px}
+.evc .bd b{font-weight:700;display:block;margin-top:8px;font-size:15px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.evc .rc{margin-top:12px;border-top:2px dashed rgba(35,26,22,.55);padding-top:8px;font:500 15px var(--mono)}
+.rr{display:flex;align-items:center;height:30px;gap:8px}
+.rr .n{width:66px;letter-spacing:.08em;font-weight:600}
+.rr .bw{position:relative;flex:1;height:100%}
+.rr .bw i{position:absolute;top:7px;height:16px;background:var(--co);transform-origin:var(--o) 50%;transform:scaleX(0);transition:transform .9s .4s cubic-bezier(.2,.8,.2,1)}
+.rr .bw::before{content:'';position:absolute;left:50%;top:2px;bottom:2px;width:1px;background:rgba(35,26,22,.5)}
+.rr .bw i.u{background:var(--ink)}
+.evc.seen .rr .bw i{transform:scaleX(1)}
+.rr .v{width:76px;text-align:right;font-weight:600}
+.evc.big{}
+.evc .swatch{position:absolute;right:16px;top:20px;font:500 12px var(--mono);letter-spacing:.14em;color:#52473d}
+#s4head{position:absolute;left:70px;top:36px;z-index:20;font-family:var(--disp);font-weight:500;font-size:70px;line-height:1;color:var(--iv);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#s4head small{display:block;font:500 16px var(--mono);letter-spacing:.3em;color:var(--ct);margin-top:6px}
+#s4note{left:1140px;top:42px;width:520px;z-index:20;padding:12px 18px;font:500 17px/1.45 var(--mono);letter-spacing:.04em;transform:rotate(1.2deg)}
+#s4note .hand{font-size:27px;line-height:1.2;display:block;margin-top:4px;transform:none}
+#trace{position:absolute;left:0;right:0;bottom:0;height:178px;z-index:20;background:linear-gradient(to top,rgba(20,13,10,.95) 62%,transparent)}
+#trace svg{position:absolute;left:100px;top:22px}
+#trace .rd{position:absolute;right:120px;top:36px;text-align:right;font:500 17px/1.5 var(--mono);letter-spacing:.1em;color:var(--ct)}
+#trace .rd b{display:block;font-family:var(--disp);font-size:52px;line-height:1;color:var(--iv);letter-spacing:0;font-weight:600}
+#s4sum{left:3560px;top:320px;width:380px;padding:30px 28px;z-index:4;transform:rotate(1.5deg);opacity:0;transition:opacity .8s}
+#s4sum.in{opacity:1}
+
+/* s5 + s7 chart sheets */
+.sheetbig{position:absolute;padding:26px 34px}
+.sheetbig .hdr{display:flex;justify-content:space-between;font:500 14px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#4a3f35;border-bottom:1.5px solid rgba(35,26,22,.65);padding-bottom:8px}
+.sheetbig .ct{font-family:var(--disp);font-weight:700;font-size:44px;line-height:1.05;margin:10px 0 0}
+.sheetbig .cs{font:500 16px var(--mono);letter-spacing:.08em;color:#4a3f35;margin-top:2px}
+.chart text{font-family:var(--mono)}
+#s5title,#s7title{left:90px;top:30px;font-family:var(--disp);font-weight:500;font-size:74px;line-height:1;color:var(--iv)}
+#sh5{left:70px;top:132px;width:1390px;height:800px;transform:rotate(-.5deg)}
+#res5{left:1500px;top:150px;width:370px}
+.rtag{position:relative;margin-bottom:24px;padding:18px 22px 16px;opacity:0;transform:translateX(60px) rotate(var(--rot));transition:opacity .6s,transform .8s cubic-bezier(.2,.85,.2,1)}
+.rtag.in{opacity:1;transform:rotate(var(--rot))}
+.rtag .k{font:600 16px var(--mono);letter-spacing:.2em}
+.rtag .v{font-family:var(--disp);font-weight:700;font-size:92px;line-height:1;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.rtag .l{font:500 15px var(--mono);letter-spacing:.06em;color:#3f352c;margin-top:3px}
+.rtag.fx{background-color:#8c8274}
+.rtag.fi{background-color:#b9b2a5;outline:2px solid var(--ink);outline-offset:-8px}
+.rtag.fi .v{color:var(--ink)}
+#cl5{left:90px;top:948px;width:1500px;font-family:var(--disp);font-style:italic;font-weight:500;font-size:44px;color:var(--iv);line-height:1.1;white-space:nowrap}
+#ro5{position:absolute;left:1480px;top:900px;width:400px;font:500 15px/1.5 var(--mono);color:var(--ct);letter-spacing:.06em}
+.lens{pointer-events:none}
+#tip5{position:absolute;display:none;z-index:30;background:rgba(24,16,12,.94);color:var(--iv);font:500 15px/1.55 var(--mono);padding:10px 14px;border:1px solid var(--go);pointer-events:none;white-space:nowrap}
+
+/* s6 */
+#s6{background:#2a211c}
+#board{position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 40% 45%,#4a3d34,#33291f 62%,#221a15);}
+#board::before{content:'';position:absolute;inset:0;background:var(--felt);opacity:1;mix-blend-mode:overlay}
+#board::after{content:'';position:absolute;inset:24px;border:2px dashed rgba(167,160,151,.14)}
+#s6title{left:90px;top:38px;font-family:var(--disp);font-weight:500;font-size:84px;line-height:1;color:var(--iv);text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.sc{position:absolute;width:340px;height:250px;padding:30px 26px;transform:translateY(-70px) rotate(var(--rot)) scale(1.06);opacity:0;transition:opacity .5s,transform .9s cubic-bezier(.18,.85,.25,1),filter .6s}
+.sc.in{opacity:1;transform:rotate(var(--rot))}
+.sc .lbl{font:600 15px var(--mono);letter-spacing:.3em;color:var(--ink)}
+.sc svg.sp{position:absolute;left:26px;bottom:18px}
+.sc h3{margin:6px 0 0;font-family:var(--disp);font-weight:700;font-size:66px;line-height:.95}
+.sc p{font:500 17px/1.35 var(--sans);margin:8px 0 0;color:#2f261f}
+.sc.dim{filter:brightness(.55)}
+#thr6{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
+#thr6 path{fill:none;stroke-linecap:round;filter:drop-shadow(2px 4px 2px rgba(0,0,0,.55))}
+.twang{transform-box:fill-box;transform-origin:50% 50%;animation:twang .9s ease-out}
+@keyframes twang{0%{transform:scaleY(1)}15%{transform:scaleY(3.4)}30%{transform:scaleY(-2.2)}48%{transform:scaleY(1.5)}66%{transform:scaleY(-.7)}100%{transform:scaleY(1)}}
+.ctag{position:absolute;z-index:7;padding:12px 22px 10px;text-align:center;transform:translate(-50%,-50%) rotate(var(--rot)) scale(.6);opacity:0;transition:opacity .5s,transform .8s cubic-bezier(.2,.9,.2,1)}
+.ctag.in{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)}
+.ctag .n{font-family:var(--disp);font-weight:700;line-height:.95;font-variant-numeric:lining-nums tabular-nums;color:var(--co)}
+.ctag .p{font:600 14px var(--mono);letter-spacing:.2em;color:#4a3f35;margin-top:4px}
+.ctag.strong{padding-bottom:58px}.ctag.strong .n{font-size:124px;color:var(--ink)}
+.ctag.weak .n{font-size:68px}
+.ctag::before{content:'';position:absolute;left:50%;top:-6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#2a1d16;box-shadow:inset 0 0 0 2px #7a7164}
+#spot6{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle 380px at var(--sx,790px) var(--sy,300px),rgba(0,0,0,0) 0,rgba(12,8,6,.78) 100%);opacity:0;transition:opacity .9s}
+#spot6.on{opacity:1}
+#panel6{left:1432px;top:60px;width:442px;height:930px;padding:22px 24px;z-index:12;transform:translateX(520px) rotate(.8deg);opacity:0;transition:transform 1s cubic-bezier(.2,.85,.2,1),opacity .6s}
+#panel6.in{transform:rotate(.8deg);opacity:1}
+#panel6 .no{font:600 14px var(--mono);letter-spacing:.2em;color:var(--ink)}
+#panel6 h4{font-family:var(--disp);font-weight:700;font-size:38px;margin:2px 0 8px;line-height:1}
+.tabs6{display:flex;gap:4px;margin-bottom:10px}
+.tabs6 button{flex:1;background:#8c8274;border:0;border-bottom:3px solid transparent;padding:9px 6px 7px;font:600 13px var(--mono);letter-spacing:.1em;color:#2a2018;cursor:pointer;text-transform:uppercase}
+.tabs6 button.on{background:#b9b2a5;border-bottom-color:var(--ink);color:var(--ink)}
+.mx{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:3px;font:500 15px var(--mono)}
+.mx div{padding:8px 4px;text-align:center;position:relative;transition:background .6s}
+.mx .h{font-size:12px;letter-spacing:.06em;color:#3f352c;font-weight:600;padding:4px 0;align-self:end}
+.mx .r{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;align-self:center;padding:0}
+.mx .c{font-family:var(--disp);font-weight:700;font-size:29px;line-height:1.6;color:var(--co)}
+#mxnote{font:500 17px/1.4 var(--sans);margin:10px 0 0;min-height:96px}
+#mxnote b{color:var(--ink)}
+.strips{margin-top:8px;border-top:1.5px solid rgba(35,26,22,.6);padding-top:8px}
+.strips .row{display:flex;align-items:center;gap:8px;font:600 12px var(--mono);letter-spacing:.06em;height:92px}
+.strips .row span{width:72px}
+.strips svg{flex:1}
+#disc6{left:92px;top:926px;width:1250px;font-family:var(--disp);font-style:italic;font-weight:500;font-size:40px;line-height:1.1;color:var(--iv);z-index:12;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#disc6 em{color:#d2b3a6}
+#disc6 .d2{display:block;font:500 15px var(--mono);font-style:normal;letter-spacing:.14em;color:var(--ct);margin-top:6px;text-transform:uppercase}
+#exh6{left:90px;top:640px;width:300px;padding:14px 16px;z-index:3;transform:rotate(-2.5deg);opacity:0;transition:opacity .7s}
+#exh6.in{opacity:1}
+
+/* s7 */
+#sh7{left:150px;top:132px;width:1620px;height:800px;transform:rotate(.3deg);transform-origin:var(--zx,50%) var(--zy,50%);transition:transform 1.3s cubic-bezier(.6,0,.2,1)}
+#sh7.zoom{transform:rotate(0) scale(1.35)}
+#spot7{position:absolute;inset:0;z-index:12;pointer-events:none;background:radial-gradient(circle 330px at var(--sx,50%) var(--sy,50%),rgba(0,0,0,0) 0,rgba(10,6,4,.8) 100%);opacity:0;transition:opacity .9s}
+#spot7.on{opacity:1}
+#call7{position:absolute;z-index:14;left:1270px;top:340px;width:340px;padding:18px 22px;transform:rotate(2deg) scale(.8);opacity:0;transition:opacity .5s,transform .8s cubic-bezier(.2,.9,.2,1)}
+#call7.in{opacity:1;transform:rotate(2deg)}
+#call7 .k{font:600 15px var(--mono);letter-spacing:.2em;color:var(--ink)}
+#call7 .d{font-family:var(--disp);font-weight:700;font-size:48px;line-height:1;margin:4px 0 8px}
+#call7 .r{display:flex;justify-content:space-between;font:500 17px var(--mono);border-top:1px solid rgba(35,26,22,.45);padding:5px 0}
+#call7 .r b{font-weight:600}
+#fin7{left:90px;top:946px;width:1740px;z-index:15}
+#fin7 .f1{font-family:var(--disp);font-style:italic;font-weight:500;font-size:50px;color:var(--iv);line-height:1.05}
+#fin7 .f2{font:500 18px var(--mono);letter-spacing:.1em;color:var(--ct);margin-top:6px;text-transform:uppercase}
+
+/* s8 */
+#s8title{left:96px;top:52px;font-family:var(--disp);font-weight:500;font-size:112px;line-height:.95;color:var(--iv)}
+.fnd{position:absolute;padding:26px 30px;opacity:0;transform:translateY(-120px) rotate(calc(var(--rot) + 6deg)) scale(1.06);transition:opacity .25s,transform .75s cubic-bezier(.14,.88,.22,1)}
+.fnd.in{opacity:1;transform:rotate(var(--rot))}
+.fnd .k{font:600 16px var(--mono);letter-spacing:.24em;color:var(--ink);display:flex;justify-content:space-between}
+.fnd p{font:500 25px/1.3 var(--sans);margin:10px 0 0}
+.fnd .nums{display:flex;gap:26px;margin-top:14px;border-top:1.5px solid rgba(35,26,22,.55);padding-top:8px}
+.fnd .nums div{font:500 14px var(--mono);letter-spacing:.12em}
+.fnd .nums b{display:block;font-family:var(--disp);font-weight:700;font-size:62px;line-height:1;letter-spacing:-.01em;color:var(--co);font-variant-numeric:lining-nums}
+.fnd.f3 .nums b.g{color:var(--ink)}
+#fnd1{left:96px;top:380px;width:560px;--rot:-2.2deg}
+#fnd2{left:690px;top:430px;width:540px;--rot:1.3deg}
+#fnd3{left:1262px;top:372px;width:560px;--rot:-1deg}
+#fr8{left:150px;top:172px;width:1620px;height:838px;padding:34px 50px;z-index:12;transform:translateY(900px) rotate(1deg);opacity:0;transition:transform 1s cubic-bezier(.2,.85,.2,1),opacity .4s}
+#fr8.in{transform:rotate(-.3deg);opacity:1}
+#fr8 .hd{display:flex;justify-content:space-between;font:600 15px var(--mono);letter-spacing:.22em;color:#4a3f35;border-bottom:2px solid rgba(35,26,22,.7);padding-bottom:10px}
+#fr8 h2{font-family:var(--disp);font-weight:700;font-size:78px;margin:12px 0 0;line-height:1}
+.recs{position:absolute;left:760px;top:190px;width:780px}
+.rcl{display:flex;gap:22px;margin-bottom:26px;opacity:0;transform:translateX(30px);transition:opacity .6s,transform .7s}
+.rcl.in{opacity:1;transform:none}
+.rcl .nn{flex:0 0 58px;height:58px;border:3px solid var(--ink);border-radius:50%;font:700 34px/52px var(--hand);text-align:center;color:var(--ink)}
+.rcl p{margin:0;font:500 27px/1.3 var(--sans)}
+.rcl p b{font-weight:700}
+#dg8{position:absolute;left:30px;top:140px;width:700px;height:620px}
+#fr8 .ft{position:absolute;left:50px;right:50px;bottom:24px;font:500 15px var(--mono);letter-spacing:.1em;color:#4a3f35;border-top:1px solid rgba(35,26,22,.5);padding-top:8px}
+#fw8{left:550px;top:230px;transform:translateY(1000px);opacity:0}
+#fw8.here{transform:translateX(410px);opacity:1}
+#fw8.here.mid{transform:none}
+#fw8.here.fin{transform:translateY(-300px) scale(.6);transition:transform 1.6s cubic-bezier(.5,.05,.2,1)}
+#fw8.here.sl{transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity 1s}
+#s8tw{left:92px;top:74px;font-size:34px;line-height:1.55;color:var(--iv);opacity:0;transition:opacity 1.4s}
+#s8tw.on{opacity:.9}
+#s8tw>div{height:54px}
+#end8{position:absolute;left:260px;right:260px;top:560px;text-align:center;z-index:30}
+#end8 .st1{font-family:var(--disp);font-style:italic;font-weight:500;font-size:68px;line-height:1.08;color:var(--iv);opacity:0;transition:opacity 2.2s}
+#end8 .st1 em{color:#d2b3a6}
+#end8 .cr{margin-top:42px;opacity:0;transition:opacity 2s 1.4s;font:500 22px/1.8 var(--mono);letter-spacing:.2em;color:var(--ct);text-transform:uppercase}
+#end8 .cr b{display:block;font-family:var(--disp);font-size:46px;letter-spacing:.02em;color:var(--iv);font-weight:600;text-transform:none}
+#end8.on .st1,#end8.on .cr{opacity:1}
+#fly8{position:absolute;z-index:14}
+
+/* overlays */
+#ov{position:absolute;inset:0;z-index:95;background:rgba(12,8,6,.92);display:none;opacity:0;transition:opacity .35s}
+#ov.on{display:block}#ov.show{opacity:1}
+#ov .card{position:absolute;left:160px;top:70px;width:1600px;height:940px;padding:40px 52px;overflow:hidden}
+#ov h2{font-family:var(--disp);font-weight:700;font-size:56px;margin:0 0 6px}
+#ov .tb{display:flex;gap:6px;margin:12px 0 16px}
+#ov .tb button{background:#8c8274;border:0;border-bottom:3px solid transparent;padding:10px 20px;font:600 14px var(--mono);letter-spacing:.16em;color:#2a2018;cursor:pointer;text-transform:uppercase}
+#ov .tb button.on{background:#b9b2a5;color:var(--ink);border-bottom-color:var(--ink)}
+#ov .body{height:700px;overflow:auto;font:500 17px/1.5 var(--sans);padding-right:12px}
+#ov .body ol{margin:0;padding-left:26px}
+#ov .body li{margin-bottom:9px}
+#ov .x{position:absolute;right:30px;top:22px;font:600 15px var(--mono);letter-spacing:.2em;color:var(--ink);cursor:pointer}
+#ov .gr{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+#ov table.t{font-size:15px}
+#ov .flag{border-left:5px solid var(--ink);background:rgba(35,26,22,.1);padding:8px 14px;margin:10px 0}
+#ov .flag b{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--ink)}
+#help{position:absolute;inset:0;z-index:96;background:rgba(12,8,6,.93);display:none;align-items:center;justify-content:center}
+#help.on{display:flex}
+#help .box{width:1000px;padding:44px 56px;font:500 22px/1.9 var(--mono);color:var(--co)}
+#help .box h2{font-family:var(--disp);font-size:56px;margin:0 0 8px}
+#help kbd{display:inline-block;min-width:64px;text-align:center;padding:0 10px;border:2px solid var(--ink);margin-right:14px;font-weight:600;color:var(--ink)}
+
+/* print */
+@page{size:1920px 1080px;margin:0}
+@media print{
+ html,body{overflow:visible!important;height:auto;background:#120c0a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #viewport{position:static;overflow:visible}
+ #stage{position:static;width:1920px;height:auto!important;margin:0;transform:none!important;overflow:visible}
+ #world{position:static;inset:auto}
+ .scene{position:relative!important;visibility:visible!important;width:1920px;height:1080px;display:block!important;opacity:1!important;transform:none!important;page-break-after:always;break-after:page;overflow:hidden}
+ #dock,#hudL,#srcnote,#timer,#notes,#grain,#vig,#flash,#hint,#ov,#help,#insp{display:none!important}
+ #stage *{animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){#grain{animation:none}}
+
+.draw path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--d,1s) cubic-bezier(.5,0,.2,1)}
+.draw.in path{stroke-dashoffset:0}
+.ev{transform:rotate(var(--rot,0deg))}
+.ev:hover{transform:rotate(var(--rot,0deg)) translateY(-8px) scale(1.012)!important}
+.evc{filter:drop-shadow(0 14px 16px rgba(0,0,0,.55))}
+.evc.dimmed{filter:drop-shadow(0 14px 16px rgba(0,0,0,.55)) brightness(.6) saturate(.8)}
+.evc>.pp{position:relative;padding:92px 24px 18px}
+#st3{position:absolute}
+.hv{position:absolute;left:0;top:0;pointer-events:none}
+
+.dos .rec,.dos .big,.dos .dt,.dos .foot{opacity:0;transition:opacity .6s}
+.dos .rec.in,.dos .big.in,.dos .dt.in,.dos .foot.in,.dos.static .rec,.dos.static .big,.dos.static .dt,.dos.static .foot{opacity:1}
+.dos .foot{position:absolute;left:36px;bottom:20px;font:500 14px var(--mono);letter-spacing:.14em;color:#4a3f35}
+.dos .clip{position:absolute}
+.dos.static .oval path{stroke-dashoffset:0}
+.fnd.in.dim{opacity:.18;filter:blur(1.5px)}
+.stamp.dim{opacity:0!important;transition:opacity .8s}
+#s2title{opacity:1}
+#s2title em{opacity:0;transition:opacity 1s .9s}
+#s2title.in em{opacity:1}
+#s3sub,#env3{transition:opacity .8s,transform .8s}
+#s3title{opacity:1}
+#dg8 text{font-family:var(--mono)}
+#thread3{stroke-dasharray:none}
+#thread3.in path{stroke-dashoffset:0!important}
+#s8tw>div,#s1tw>div{white-space:nowrap}
+.rtag .pin{margin-top:-6px}
+.spot.lit{opacity:1}
+
+.face.inside .idx{position:absolute;left:70px;top:70px;width:560px;font:500 17px/2.1 var(--mono);letter-spacing:.14em;color:#2e2319;text-transform:uppercase}
+.face.inside .idx b{display:block;font:700 22px var(--mono);letter-spacing:.22em;border-bottom:2px solid #3a2d22;margin-bottom:8px;padding-bottom:6px}
+.face.inside .idx span{display:inline-block;width:56px;color:var(--ink);font-weight:700}
+.face.inside .nt{position:absolute;left:90px;bottom:70px;font:30px var(--hand);color:var(--ink);transform:rotate(-4deg)}
+#s4{background:linear-gradient(#3a2e27,#2c221d)}
+#s4::before{content:'';position:absolute;inset:0;background:var(--felt);opacity:.9;mix-blend-mode:overlay}
+#trace{bottom:46px}
+.evc .tag{font-size:14px;padding:6px 14px}
+
+#ft1{z-index:1}
+.ev table.t{font-size:14px}
+.ev table.t td,.ev table.t th{padding:3px 2px}
+
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="ink" x="-6%" y="-10%" width="112%" height="120%">
+<feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3" result="w"/>
+<feDisplacementMap in="SourceGraphic" in2="w" scale="6" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11" result="s"/>
+<feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 5.4" result="holes"/>
+<feComposite in="d" in2="holes" operator="in"/>
+</filter>
+<radialGradient id="pg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#c57a6c"/><stop offset=".35" stop-color="#7a2d26"/><stop offset="1" stop-color="#3a1412"/></radialGradient>
+<symbol id="pinsvg" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="url(#pg)"/><ellipse cx="11.5" cy="10.5" rx="3.4" ry="2.2" fill="#e7c3b8" opacity=".55"/></symbol>
+<linearGradient id="mg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d655a"/><stop offset=".45" stop-color="#d0cabe"/><stop offset="1" stop-color="#5d5249"/></linearGradient>
+<symbol id="clipsvg" viewBox="0 0 44 110"><path d="M12 84V26a10 10 0 0 1 20 0v66a14 14 0 0 1-28 0V30" fill="none" stroke="url(#mg)" stroke-width="3.6" stroke-linecap="round"/><path d="M12 84V26a10 10 0 0 1 20 0v66" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1" transform="translate(-1 -1)"/></symbol>
+</defs></svg>
+
+<div id="viewport">
+<div id="stage">
+<div id="world">
+
+<!-- ============ SCENE 1 ============ -->
+<section class="scene desk" id="s1" data-scene="1">
+ <div class="ring" style="left:1560px;top:790px;width:150px;height:150px"></div>
+ <div class="spot" id="spot1"></div>
+ <div class="cam" id="cam1">
+  <div id="s1tw" class="abs"><div class="tw" id="tw1a"></div><div class="tw" id="tw1b"></div><div class="tw" id="tw1c"></div></div>
+  <div class="fw" id="fw1"></div>
+ </div>
+ <div id="dim1"></div>
+ <div id="q1"><div class="lab">THE QUESTION</div><div class="q" id="q1t"></div></div>
+</section>
+
+<!-- ============ SCENE 2 ============ -->
+<section class="scene desk" id="s2" data-scene="2">
+ <div class="ring" style="left:1700px;top:80px;width:120px;height:120px"></div>
+ <div class="spot lit"></div>
+ <div id="s2title" class="abs"><span class="wr"><span style="--i:0">Three</span></span> <span class="wr"><span style="--i:1">Subjects.</span></span><br><span class="wr"><span style="--i:2">One</span></span> <span class="wr"><span style="--i:3">Market.</span></span><em>Subject files pulled from case 221026</em></div>
+
+ <div class="subj paper old" id="subA" style="background-color:var(--manila)">
+  <div class="tape" style="left:210px;top:-18px;transform:rotate(-4deg)"></div>
+  <div style="padding:30px 34px;position:relative;height:100%">
+   <div class="lbl">SUBJECT A &middot; EQUITY</div>
+   <h3>TASI</h3>
+   <div class="mono-l" style="font-size:14px;color:#3f352c;margin-top:4px">Tadawul All Share Index</div>
+   <div class="photo" id="phA" style="left:34px;top:178px;width:400px;height:218px"></div>
+   <div class="etag" style="right:-18px;top:228px;transform:rotate(7deg)">EXHIBIT<br>A-01</div>
+   <p style="margin-top:244px">Main benchmark of the Saudi Exchange. Reflects the performance of the overall equity market.</p>
+   <div class="fld"><div><span>Class</span><span>Equity index</span></div><div><span>Source</span><span>Saudi Exchange</span></div><div><span>Close 13 Sep</span><span>10,864.57</span></div></div>
+  </div>
+ </div>
+
+ <div class="subj paper lt" id="subB" style="background-image:var(--fibre),var(--mottle),repeating-linear-gradient(180deg,transparent 0 35px,rgba(70,90,110,.0) 35px 36px,rgba(35,26,22,.14) 36px 37px)">
+  <div class="clip" style="left:60px;top:-40px"><svg viewBox="0 0 44 110" width="44" height="110"><use href="#clipsvg"/></svg></div>
+  <div style="padding:30px 34px;position:relative;height:100%">
+   <div class="lbl">SUBJECT B &middot; EQUITY &middot; LARGE-CAP</div>
+   <h3>MT30</h3>
+   <div class="mono-l" style="font-size:14px;color:#3f352c;margin-top:4px">30 largest &amp; most liquid listed companies</div>
+   <div class="photo" id="phB" style="right:30px;top:150px;width:300px;height:170px;transform:rotate(2.4deg)"></div>
+   <div style="position:absolute;left:30px;top:150px;font:700 190px/1 var(--disp);color:transparent;-webkit-text-stroke:2px rgba(93,82,73,.7);letter-spacing:-.03em">30</div>
+   <p style="position:absolute;left:34px;right:34px;top:344px">Tracks the 30 largest and most liquid companies on the Saudi Exchange: the large-cap segment.</p>
+   <div class="fld" style="position:absolute;left:34px;right:34px;top:420px"><div><span>Class</span><span>Equity index</span></div><div><span>Close 13 Sep</span><span>1,458.75</span></div></div>
+  </div>
+ </div>
+
+ <div class="subj" id="subC">
+  <div class="paper lt" style="position:absolute;left:30px;top:0;width:470px;height:420px;padding:30px 34px;transform:rotate(-1.6deg)">
+   <div class="lbl">SUBJECT C &middot; FIXED INCOME</div>
+   <h3 style="font-size:62px">SUKUK/<br>BONDS</h3>
+   <div class="mono-l" style="font-size:14px;color:#3f352c;margin-top:4px">Market Index</div>
+   <p style="font-size:20px">Reflects government and corporate sukuk and bonds: the fixed-income market.</p>
+  </div>
+  <div class="paper old" style="position:absolute;left:0;bottom:0;width:520px;height:300px;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%);background-color:#8f8576">
+   <div style="position:absolute;left:34px;right:34px;bottom:26px" class="fld"><div><span>Class</span><span>Fixed income</span></div><div><span>Close 13 Sep</span><span>898.87</span></div></div>
+   <svg style="position:absolute;left:218px;top:2px" width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="url(#pg)"/><circle cx="42" cy="42" r="28" fill="none" stroke="#2a0d0a" stroke-opacity=".5" stroke-width="2"/><text x="42" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#2a0d0a" fill-opacity=".6">SB</text></svg>
+  </div>
+ </div>
+
+
+ <div class="abs" id="tape2"><div class="win"></div><div class="lab">OBSERVATION WINDOW &middot; REWINDING THE RECORDS</div><div class="date" id="t2date">22 OCT 2026</div><div class="rule"><div id="t2rule"></div></div><div class="mid"></div><div class="info">13 SEP &rarr; 22 OCT 2026<br>29 closing observations</div></div>
+</section>
+
+<!-- ============ SCENE 3 ============ -->
+<section class="scene desk" id="s3" data-scene="3">
+ <div class="spot lit"></div>
+ <div id="s3title" class="abs" data-s="0"><span class="wr in"><span style="--i:0">Every</span></span> <span class="wr in"><span style="--i:1">Movement</span></span><br><span class="wr in"><span style="--i:2">Leaves</span></span> <span class="wr in"><span style="--i:3">Evidence.</span></span></div>
+ <div id="s3sub" class="abs">Evidence room<br>Exhibits A &ndash; E<br>Click any exhibit to inspect</div>
+ <div class="paper old abs" id="env3"><div class="flap"></div><div class="stamp" id="st3" style="left:40px;top:14px;--r:-7deg;z-index:30"><span class="st" style="font-size:38px">Evidence logged<small>EXHIBITS A &ndash; E</small></span></div><div class="tx"><b>Saudi Exchange</b>Daily market data source &middot; closing prices for TASI, MT30 and the Sukuk/Bonds index</div></div>
+ <div id="evs"></div>
+ <svg id="thread3" width="1920" height="1080"></svg>
+ <div id="seqs"></div>
+ 
+ <div id="insp"><div class="card paper lt" id="inspc"><div class="x" id="inspx">CLOSE &times;</div><div id="inspb"></div></div></div>
+</section>
+
+<!-- ============ SCENE 4 ============ -->
+<section class="scene" id="s4" data-scene="4">
+ <div id="wall"><svg id="thr4" viewBox="0 0 4000 1080"></svg><div id="cards4"></div></div>
+ <div id="s4head"><span class="wr in"><span style="--i:0">Tracing</span></span> <span class="wr in"><span style="--i:1">the</span></span> <span class="wr in"><span style="--i:2">Market&rsquo;s</span></span> <span class="wr in"><span style="--i:3">Decline.</span></span><small>Reconstruction &middot; 13 Sep &ndash; 22 Oct 2026</small></div>
+ <div class="paper abs" id="s4note"><span class="mono-l" style="font-size:13px">Investigator&rsquo;s note</span><span class="hand">Reported contributing factors &mdash; not proven causation.</span></div>
+ <div id="trace"><svg id="tracesvg" width="1500" height="140"></svg><div class="rd" id="trd"></div></div>
+</section>
+
+<!-- ============ SCENE 5 ============ -->
+<section class="scene desk" id="s5" data-scene="5">
+ <div class="spot lit" style="background:radial-gradient(ellipse 60% 70% at 40% 52%,rgba(198,184,160,.30),rgba(0,0,0,0) 72%)"></div>
+ <div id="s5title" class="abs"><span class="wr in"><span style="--i:0">Same</span></span> <span class="wr in"><span style="--i:1">Market.</span></span> <span class="wr in"><span style="--i:2">Different</span></span> <span class="wr in"><span style="--i:3">Outcomes.</span></span></div>
+ <div class="paper sheetbig abs" id="sh5">
+  <div class="hdr"><span>Exhibit 05 &middot; Forensic print</span><span>Case 221026</span></div>
+  <div class="ct">Normalized Index Performance &mdash; Base 100</div>
+  <div class="cs">13 Sep = 100 &middot; daily closes, 13 Sep &ndash; 22 Oct 2026 &middot; Saudi Exchange via report Table 1</div>
+  <svg class="chart" id="ch5" width="1322" height="640" viewBox="0 0 1322 640" style="position:absolute;left:34px;top:134px;overflow:visible"></svg>
+  <div id="tip5"></div>
+ </div>
+ <div id="res5" class="abs"></div>
+ <div id="cl5" class="abs tw" style="text-transform:none;letter-spacing:0"></div>
+ <div id="ro5">Hover or tap the chart for daily values &middot; S = skip animation</div>
+</section>
+
+<!-- ============ SCENE 6 ============ -->
+<section class="scene" id="s6" data-scene="6">
+ <div id="board"></div>
+ <div class="cam" id="cam6">
+  <div id="s6title" class="abs"><span class="wr in"><span style="--i:0">The</span></span> <span class="wr in"><span style="--i:1">Hidden</span></span> <span class="wr in"><span style="--i:2">Relationship.</span></span></div>
+  <div class="paper sc" id="scA" style="left:140px;top:240px;--rot:-2.5deg"><div class="lbl">SUBJECT A</div><h3>TASI</h3><p>Equity &middot; all-share benchmark</p><svg class="pin" style="left:50%;top:14px"><use href="#pinsvg"/></svg></div>
+  <div class="paper sc" id="scB" style="left:980px;top:240px;--rot:2deg"><div class="lbl">SUBJECT B</div><h3>MT30</h3><p>Equity &middot; 30 large-cap names</p><svg class="pin" style="left:50%;top:14px"><use href="#pinsvg"/></svg></div>
+  <div class="paper sc lt" id="scC" style="left:560px;top:680px;--rot:1.2deg"><div class="lbl">SUBJECT C</div><h3 style="font-size:50px;margin-top:10px">SUKUK/BONDS</h3><p>Fixed income &middot; sukuk &amp; bonds</p><svg class="pin" style="left:50%;top:14px"><use href="#pinsvg"/></svg></div>
+  <svg id="thr6" width="1920" height="1080"></svg>
+  <div class="paper ctag strong" id="ctAB" style="left:730px;top:340px;--rot:-1.5deg"><div class="n">0.9891</div><div class="p">TASI &harr; MT30 &middot; DAILY % CHG</div><div class="stamp" id="st6" style="left:30px;top:128px;--r:-5deg"><span class="st" style="font-size:32px">Key finding</span></div></div>
+  <div class="paper ctag weak" id="ctAC" style="left:420px;top:545px;--rot:-4deg"><div class="n">0.0667</div><div class="p">TASI &harr; SUKUK</div></div>
+  <div class="paper ctag weak" id="ctBC" style="left:1040px;top:545px;--rot:4deg"><div class="n">0.0624</div><div class="p">MT30 &harr; SUKUK</div></div>
+ </div>
+ <div id="spot6"></div>
+ <div class="paper abs" id="panel6">
+  <div class="no">EVIDENCE D &middot; PDF P.10</div><h4>Correlation Matrix</h4>
+  <div class="tabs6"><button id="tbD" class="on">Daily % changes</button><button id="tbP">Closing prices</button></div>
+  <div class="mx" id="mx"></div>
+  <div id="mxnote"></div>
+  <div class="strips"><div class="mono-l" style="font-size:12px;margin-bottom:2px">Daily % change &middot; 28 sessions</div><div id="strips"></div></div>
+ </div>
+ <div id="disc6" class="abs"></div>
+</section>
+
+<!-- ============ SCENE 7 ============ -->
+<section class="scene desk" id="s7" data-scene="7">
+ <div class="spot lit" style="background:radial-gradient(ellipse 62% 70% at 50% 50%,rgba(198,184,160,.28),rgba(0,0,0,0) 72%)"></div>
+ <div id="s7title" class="abs"><span class="wr in"><span style="--i:0">A</span></span> <span class="wr in"><span style="--i:1">Clue</span></span> <span class="wr in"><span style="--i:2">That</span></span> <span class="wr in"><span style="--i:3">Did</span></span> <span class="wr in"><span style="--i:4">Not</span></span> <span class="wr in"><span style="--i:5">Hold.</span></span></div>
+ <div class="paper sheetbig abs" id="sh7">
+  <div class="hdr"><span>Exhibit 07 &middot; Misleading clue?</span><span>TASI &middot; 10-day SMA</span></div>
+  <div class="ct">TASI Daily Close vs 10-Day Simple Moving Average</div>
+  <div class="cs">SMA plotted only where 10 observations exist (from 27 Sep) &middot; recalculated from report Table 1</div>
+  <div class="stamp" id="st7c" style="left:170px;top:470px;--r:-4deg;z-index:15"><span class="st" style="font-size:46px">Analysis complete</span></div>
+  <svg class="chart" id="ch7" width="1552" height="640" viewBox="0 0 1552 640" style="position:absolute;left:34px;top:134px;overflow:visible"></svg>
+ </div>
+ <div id="spot7"></div>
+ <div class="paper" id="call7"><div class="k">CROSSOVER RECORD</div><div class="d">6 October 2026</div><div class="r"><span>TASI close</span><b>10,589.95</b></div><div class="r"><span>10-day SMA</span><b>10,540.53</b></div></div>
+ <div id="fin7" class="abs"><div class="f1 tw" style="text-transform:none;letter-spacing:0" id="f7a"></div><div class="f2 tw" id="f7b" style="letter-spacing:.1em"></div></div>
+ <div class="stamp" id="st7a" style="left:1240px;top:150px;--r:-6deg"><span class="st" style="font-size:34px">Possible reversal</span></div>
+ <div class="stamp" id="st7b" style="left:1230px;top:222px;--r:-9deg"><span class="st" style="font-size:50px;line-height:1.02">Signal<br>not confirmed</span></div>
+</section>
+
+<!-- ============ SCENE 8 ============ -->
+<section class="scene desk" id="s8" data-scene="8">
+ <div class="ring" style="left:90px;top:800px;width:140px;height:140px"></div>
+ <div class="spot lit" id="spot8"></div>
+ <div id="s8title" class="abs"><span class="wr in"><span style="--i:0">The</span></span> <span class="wr in"><span style="--i:1">Final</span></span> <span class="wr in"><span style="--i:2">Verdict.</span></span></div>
+ <div class="paper fnd" id="fnd1"><div class="k"><span>FINDING 01</span><span>RECORDED</span></div><p>Saudi equity indices experienced <b>significant declines</b> during the observation period.</p><div class="nums"><div>TASI<b>&minus;10.76%</b></div><div>MT30<b>&minus;10.13%</b></div></div></div>
+ <div class="paper lt fnd" id="fnd2"><div class="k"><span>FINDING 02</span><span>RECORDED</span></div><p>TASI and MT30 demonstrated <b>very strong positive</b> daily correlation.</p><div class="nums"><div>DAILY % CHG<b>0.9891</b></div></div></div>
+ <div class="paper old fnd f3" id="fnd3"><div class="k"><span>FINDING 03</span><span>RECORDED</span></div><p>Sukuk/Bonds showed <b>relative stability</b> and weak daily correlations with equities.</p><div class="nums"><div>SUKUK/BONDS<b class="g">&minus;0.73%</b></div><div>VS TASI | MT30<b class="g">0.07 | 0.06</b></div></div></div>
+ <div class="paper lt abs" id="fr8">
+  <div class="hd"><span>FINAL INVESTIGATION REPORT</span><span>CASE NO. 221026 &middot; PDF P.13</span></div>
+  <h2>Recommendations</h2>
+  <svg id="dg8" viewBox="0 0 700 640"></svg>
+  <div class="recs" id="recs"></div>
+  <div class="ft">No allocation is proposed and no return is implied &middot; recommendations as stated in the report, section 7</div>
+ </div>
+ <div class="fw" id="fw8"></div>
+ <div id="fly8"></div>
+ <div id="s8tw" class="abs"><div class="tw" id="tw8a"></div><div class="tw" id="tw8b"></div><div class="tw" id="tw8c"></div></div>
+ <div id="end8"><div class="st1">Diversification is not simply about <em>owning more assets</em>. It is about owning assets that <em>respond differently</em>.</div><div class="cr"><b>Mawaddah Alshehri &middot; Bushra Zaitooni &middot; Atheer Alsulami</b>FIN424 &mdash; Portfolio Management<br>King Abdulaziz University &middot; Dr. Mashaeel Qurban</div></div>
+ 
+</section>
+</div><!-- /world -->
+
+<div id="grain"></div><div id="vig"></div><div id="flash"></div>
+<div id="hudL"><span id="hcase">Case file 221026</span><div id="segs"></div><span id="hnum">01/08</span></div>
+<div id="srcnote"></div>
+<div id="timer"></div>
+<div id="notes"></div>
+<div id="hint"></div>
+<div id="ov"><div class="card paper lt"><div class="x" id="ovx">CLOSE &times;</div><h2>Case Appendix</h2><div class="tb" id="ovtb"></div><div class="body" id="ovb"></div></div></div>
+<div id="help"><div class="box paper lt"><h2>Controls</h2>
+<div><kbd>&rarr; / Space</kbd>next reveal / next scene</div><div><kbd>&larr;</kbd>previous reveal</div><div><kbd>Home / End</kbd>first / last scene</div><div><kbd>S</kbd>skip animation instantly</div><div><kbd>F</kbd>fullscreen &nbsp; <kbd>M</kbd>sound &nbsp; <kbd>T</kbd>timer</div><div><kbd>N</kbd>presenter notes &nbsp; <kbd>R</kbd>appendix &nbsp; <kbd>Esc</kbd>close</div><div><kbd>Ctrl+P</kbd>print all scenes (backup PDF)</div></div></div>
+</div><!-- /stage -->
+
+<div id="dock">
+ <button id="bPrev" title="Previous (Left)"><svg viewBox="0 0 12 12"><path d="M8 1L3 6l5 5"/></svg>Prev</button>
+ <button id="bNext" title="Next (Right / Space)">Next<svg viewBox="0 0 12 12"><path d="M4 1l5 5-5 5"/></svg></button>
+ <button id="bSkip" title="Skip animation (S)">Skip</button>
+ <button id="bRestart" title="Restart">Restart</button>
+ <button id="bTimer" title="Timer (T)">Timer</button>
+ <button id="bNotes" title="Notes (N)">Notes</button>
+ <button id="bSound" title="Sound (M)">Sound off</button>
+ <button id="bRefs" title="Appendix (R)">Refs</button>
+ <button id="bFull" title="Fullscreen (F)">Full</button>
+ <button id="bHelp" title="Help (?)">?</button>
+ <button id="bAuto" title="Auto-advance scenes by schedule (off by default)">Auto: off</button>
+</div>
+</div>
+
+<script>
+'use strict';
+const ROWS=[["2026-09-13", 10864.57, 1458.75, 898.87], ["2026-09-14", 10878.46, 1460.13, 904.16], ["2026-09-15", 10781.62, 1450.09, 905.99], ["2026-09-16", 10779.96, 1450.01, 899.31], ["2026-09-17", 10777.94, 1446.39, 899.13], ["2026-09-20", 10749.51, 1443.6, 897.99], ["2026-09-21", 10681.82, 1435.69, 904.03], ["2026-09-22", 10680.61, 1436.12, 898.14], ["2026-09-24", 10598.88, 1423.61, 893.9], ["2026-09-27", 10681.84, 1438.41, 893.82], ["2026-09-28", 10579.18, 1425.47, 891.85], ["2026-09-29", 10455.64, 1409.02, 890.85], ["2026-09-30", 10440.64, 1407.57, 904.7], ["2026-10-01", 10392.97, 1400.25, 887.35], ["2026-10-04", 10505.84, 1416.5, 889.08], ["2026-10-05", 10479.78, 1409.72, 892.85], ["2026-10-06", 10589.95, 1424.55, 890.4], ["2026-10-07", 10542.23, 1418.6, 886.64], ["2026-10-08", 10376.28, 1396.12, 885.91], ["2026-10-11", 10360.74, 1394.48, 888.91], ["2026-10-12", 10283.96, 1383.03, 887.11], ["2026-10-13", 10318.14, 1388.2, 888.19], ["2026-10-14", 10138.83, 1366.4, 886.16], ["2026-10-15", 10106.54, 1364.13, 885.58], ["2026-10-18", 10189.77, 1375.69, 893.37], ["2026-10-19", 10123.62, 1366.55, 893.4], ["2026-10-20", 9952.06, 1341.1, 893.29], ["2026-10-21", 9926.62, 1342.14, 887.46], ["2026-10-22", 9695.86, 1310.96, 892.33]];
+const REP=[[null, null, null], [0.13, 0.09, 0.59], [-0.89, -0.69, 0.2], [-0.02, -0.01, -0.74], [-0.02, -0.25, -0.02], [-0.26, -0.19, -0.13], [-0.63, -0.55, 0.67], [-0.01, 0.03, -0.65], [-0.77, -0.87, -0.47], [0.78, 1.04, -0.01], [-0.96, -0.9, -0.22], [-1.17, -1.15, -0.11], [-0.14, -0.1, 1.55], [-0.46, -0.52, -1.92], [1.09, 1.16, 0.19], [-0.25, -0.48, 0.42], [1.05, 1.05, -0.27], [-0.45, -0.42, -0.42], [-1.57, -1.58, -0.08], [-0.15, -0.12, 0.34], [-0.74, -0.82, -0.2], [0.33, 0.37, 0.12], [-1.74, -1.57, -0.23], [-0.32, -0.17, -0.07], [0.82, 0.85, 0.88], [-0.65, -0.66, 0.0], [-1.69, -1.86, -0.01], [-0.26, 0.08, -0.65], [-2.32, -2.32, 0.55]];
+/* ================= CORE ENGINE ================= */
+const $=id=>document.getElementById(id);
+const QA=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$('stage'),world=$('world');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={cur:0,step:0,instant:RM,base:RM,scale:1,audio:false,auto:false,run:false,el:0,sT0:0,notes:false};
+const setInst=v=>{st.instant=v||st.base};
+const e={lin:p=>p,io:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,out:p=>1-Math.pow(1-p,3),inq:p=>p*p*p,outb:p=>{const c=1.4;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)}};
+/* timers / tweens registry (all cancellable) */
+let TM=[];const AN=new Set();
+function later(fn,ms){if(st.instant){fn();return}const id=setTimeout(()=>{TM=TM.filter(x=>x!==id);fn()},ms);TM.push(id)}
+function clearT(){TM.forEach(clearTimeout);TM=[];AN.forEach(a=>a.cancel());AN.clear()}
+function tween(dur,fn,ease=e.io,done){
+  if(st.instant||dur<=0){fn(1);done&&done();return}
+  let s=null,id;const a={cancel(){cancelAnimationFrame(id)}};AN.add(a);
+  const f=t=>{if(s===null)s=t;const p=Math.min(1,(t-s)/dur);fn(ease(p));if(p<1)id=requestAnimationFrame(f);else{AN.delete(a);done&&done()}};
+  id=requestAnimationFrame(f)}
+const busy=()=>TM.length>0||AN.size>0;
+
+/* ---------- audio (optional, muted by default) ---------- */
+const AU={ctx:null,master:null,amb:null};
+function auInit(){
+  if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AU.ctx=new C();AU.master=AU.ctx.createGain();AU.master.gain.value=.9;AU.master.connect(AU.ctx.destination);
+  const buf=AU.ctx.createBuffer(1,AU.ctx.sampleRate*1.5,AU.ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=buf}
+function nz(dur,type,f0,f1,g,t0=0){
+  const c=AU.ctx,t=c.currentTime+t0,s=c.createBufferSource();s.buffer=AU.noise;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const ga=c.createGain();ga.gain.setValueAtTime(0,t);ga.gain.linearRampToValueAtTime(g,t+Math.min(.03,dur/3));ga.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(fl);fl.connect(ga);ga.connect(AU.master);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+function tn(f0,f1,dur,g,t0=0,type='sine'){
+  const c=AU.ctx,t=c.currentTime+t0,o=c.createOscillator(),ga=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);ga.gain.setValueAtTime(g,t);ga.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(ga);ga.connect(AU.master);o.start(t);o.stop(t+dur+.05)}
+function sfx(n){
+  if(!st.audio||!AU.ctx||st.instant)return;
+  try{
+  if(n==='stamp'){tn(170,38,.32,.7);nz(.14,'lowpass',1400,200,.5);nz(.05,'highpass',2400,2400,.14)}
+  else if(n==='thud'){tn(110,40,.3,.5);nz(.12,'lowpass',700,150,.35)}
+  else if(n==='paper'){nz(.4,'bandpass',900,3200,.16)}
+  else if(n==='folder'){nz(.75,'lowpass',500,2200,.2);tn(90,60,.4,.12,.55)}
+  else if(n==='type'){nz(.03,'highpass',3200,3200,.07)}
+  else if(n==='shutter'){nz(.04,'highpass',2800,2800,.2);nz(.05,'highpass',2000,2000,.16,.07)}
+  else if(n==='pull'){nz(.35,'bandpass',1400,500,.12)}
+  }catch(x){}}
+function ambient(on){
+  if(!AU.ctx)return;
+  if(on&&!AU.amb){const c=AU.ctx,g=c.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.05,c.currentTime+3);g.connect(AU.master);
+    const o1=c.createOscillator(),o2=c.createOscillator();o1.frequency.value=55;o2.frequency.value=82.6;o1.type='sine';o2.type='sine';
+    const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=.08;lg.gain.value=.02;lf.connect(lg);lg.connect(g.gain);
+    const s=c.createBufferSource();s.buffer=AU.noise;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const ng=c.createGain();ng.gain.value=.25;s.connect(f);f.connect(ng);ng.connect(g);
+    o1.connect(g);o2.connect(g);o1.start();o2.start();lf.start();s.start();AU.amb={g,stop(){g.gain.linearRampToValueAtTime(0,c.currentTime+.8);setTimeout(()=>{[o1,o2,lf,s].forEach(x=>{try{x.stop()}catch(q){}})},900)}}}
+  else if(!on&&AU.amb){AU.amb.stop();AU.amb=null}}
+function toggleSound(){
+  st.audio=!st.audio;if(st.audio){auInit();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();ambient(true);sfx('paper')}else ambient(false);
+  $('bSound').textContent=st.audio?'Sound on':'Sound off';$('bSound').classList.toggle('on',st.audio);hint(st.audio?'SOUND ON':'SOUND OFF')}
+
+/* ---------- helpers ---------- */
+let hintT;function hint(t){const h=$('hint');h.textContent=t;h.classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('on'),1300)}
+function typeInto(el,text,cps=30,done){
+  if(st.instant){el.textContent=text;el.classList.remove('cur');done&&done();return}
+  el.textContent='';el.classList.add('cur');let i=0;const n=text.length;
+  tween(n/cps*1000,p=>{const k=Math.floor(p*n);if(k!==i){i=k;el.textContent=text.slice(0,k);if(text[k-1]!==' ')sfx('type')}},e.lin,()=>{el.textContent=text;el.classList.remove('cur');done&&done()})}
+function countTo(el,to,dur,fmt,from=0){tween(dur,p=>{el.textContent=fmt(from+(to-from)*p)},e.out)}
+function stamp(el,o={}){
+  if(st.instant){el.classList.remove('hit');el.classList.add('pre');return}
+  el.classList.remove('pre','hit');void el.offsetWidth;el.classList.add('hit');
+  later(()=>{sfx('stamp');if(!RM){world.classList.remove('shake','big');void world.offsetWidth;world.classList.add('shake');if(o.big)world.classList.add('big')}
+    if(o.target){o.target.classList.remove('bump');void o.target.offsetWidth;o.target.classList.add('bump')}},250)}
+function shake(big){if(st.instant||RM)return;world.classList.remove('shake','big');void world.offsetWidth;world.classList.add('shake');if(big)world.classList.add('big')}
+function revealWords(root,gap=0){QA('.wr',root).forEach(w=>w.classList.add('in'))}
+const RESETC=['in','hit','pre','here','open','right','seen','on','show','dim','dimmed','zoom','settle','mid','fin','sl','cur','bump','twang'];
+function resetDom(root){
+  QA('.'+RESETC.join(',.'),root).forEach(el=>RESETC.forEach(c=>el.classList.remove(c)));
+  QA('.tw',root).forEach(el=>{el.textContent=''});
+}
+const NS='http://www.w3.org/2000/svg';
+const svgEl=(t,a={},p)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p&&p.appendChild(n);return n};
+const $$=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+function inkPath(d,w=4,extra=''){return `<path d="${d}" pathLength="1" style="stroke-width:${w}" ${extra}/>`}
+
+/* ---------- data helpers ---------- */
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const D0=Date.UTC(2026,8,13);
+const dayOf=s=>{const [y,m,d]=s.split('-').map(Number);return(Date.UTC(y,m-1,d)-D0)/864e5};
+const fmtD=s=>{const [y,m,d]=s.split('-');return(+d)+' '+MON[m-1]};
+const fmtDY=s=>fmtD(s)+' '+s.slice(0,4);
+const dayLabel=n=>{const d=new Date(D0+n*864e5);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const nf=(v,dp=2)=>v.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const MINUS='−';
+const sgn=(v,dp=2)=>(v<0?MINUS:'+')+nf(Math.abs(v),dp)+'%';
+const TS=ROWS.map(r=>r[1]),MS=ROWS.map(r=>r[2]),SS=ROWS.map(r=>r[3]),DAYS=ROWS.map(r=>dayOf(r[0]));
+const NORM=a=>a.map(v=>v/a[0]*100);
+const SMA=TS.map((_,i)=>i<9?null:TS.slice(i-9,i+1).reduce((a,b)=>a+b,0)/10);
+const RET=[TS,MS,SS].map(a=>a.map((v,i)=>i?(v/a[i-1]-1)*100:null));
+const idxOf=s=>ROWS.findIndex(r=>r[0]===s);
+const interp=(xs,ys,x)=>{if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++){if(x<=xs[i]){if(ys[i]==null||ys[i-1]==null)return ys[i];const t=(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[i-1]+(ys[i]-ys[i-1])*t}}return ys[ys.length-1]};
+const DM=[['1.0000','0.9891','0.0667'],['0.9891','1.0000','0.0624'],['0.0667','0.0624','1.0000']];
+const PM=[['1.0000','0.9992','0.5815'],['0.9992','1.0000','0.5834'],['0.5815','0.5834','1.0000']];
+
+/* ---------- folder builder (shared by scene 1 and 8) ---------- */
+function folderHTML(top,k){return `<div class="fold"><div class="f-shadow"></div><div class="f-edge e1"></div><div class="f-edge e2"></div>
+<div class="f-back"><div class="f-tab">CASE 221026</div></div>
+<div class="f-docs"><div class="sheet s1"></div><div class="sheet s2"></div><div class="sheet top">${top}</div></div>
+<div class="f-cover"><div class="face front"><div class="crease"></div>
+ <svg class="clip f-clip" viewBox="0 0 44 110"><use href="#clipsvg"/></svg>
+ <div class="f-label"><b>Financial intelligence archive</b>FIN424 &middot; Portfolio Management<br>Dynamics of Stock/Bond Markets<br>King Abdulaziz University &middot; Dept. of Finance</div>
+ <div class="f-title">The Market<br>Investigation</div><div class="f-rule"></div>
+ <div class="f-case">CASE NO. 221026</div><div class="f-hand">221026</div>
+ <div class="f-sub">Three Indices. One Market. Different Reactions.</div>
+ <div class="f-team">Alshehri &middot; Zaitooni &middot; Alsulami &middot; Dr. M. Qurban</div>
+ <div class="stamp" id="stc${k}" style="left:60px;top:196px;--r:-11deg"><span class="st" style="font-size:80px">Confidential<small>CASE 221026 &middot; RESTRICTED</small></span></div>
+</div><div class="face inside"><div class="crease"></div><div class="idx"><b>File index &middot; 221026</b><span>01</span>Subjects under investigation<br><span>02</span>Evidence A&ndash;E<br><span>03</span>Reconstruction of events<br><span>04</span>Financial forensics<br><span>05</span>Connecting the evidence<br><span>06</span>The misleading clue<br><span>07</span>Final verdict</div><div class="nt">who moved &mdash; and who didn&rsquo;t?</div></div></div></div>`}
+
+/* ---------- scenes registry ---------- */
+const SC=[];const TR=[null,
+ {o:'scale(1.3)',i:'scale(.82)'},{o:'translateX(-8%) scale(1.02)',i:'translateX(8%)'},{o:'scale(1.7)',i:'scale(.76)'},
+ {o:'translateX(-6%)',i:'translateX(6%) scale(1.03)'},{o:'scale(.5)',i:'scale(1.45)'},{o:'scale(1.4)',i:'scale(.78)'},{o:'scale(1.06)',i:'scale(.94)'}];
+const BUD=[20,30,30,50,45,45,40,40];
+let autoT=null;
+
+function resetScene(sc){clearT();sc.root.style.transform='';sc.reset&&sc.reset()}
+function renderTo(sc,k){
+  clearT();setInst(true);stage.classList.add('instant');
+  sc.reset();for(let i=0;i<=k;i++)sc.steps[i]();
+  setInst(false);void stage.offsetWidth;stage.classList.remove('instant');world.classList.remove('shake','big')}
+function runStep(sc,k){st.step=k;sc.steps[k]();hud()}
+function flashShutter(){if(st.instant||RM)return;$('flash').animate([{opacity:0},{opacity:.16},{opacity:0}],{duration:420});sfx('shutter')}
+function runTrans(a,b,dir){
+  if(a===b)return;
+  a.root.style.zIndex=1;b.root.style.zIndex=2;b.root.classList.add('active');
+  const fin=()=>{a.root.classList.remove('active');a.root.style.zIndex='';b.root.style.zIndex=''};
+  if(st.instant||RM){fin();return}
+  const later_=dir>0?b:a,k=TR[later_.idx];const D=820;
+  const oTo=dir>0?k.o:k.i,iFrom=dir>0?k.i:k.o;
+  const A=a.root.animate([{transform:'none',opacity:1},{transform:oTo,opacity:0}],{duration:D,easing:'cubic-bezier(.55,0,.85,.4)',fill:'forwards'});
+  const B=b.root.animate([{transform:iFrom,opacity:0},{transform:'none',opacity:1}],{duration:D,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});
+  A.onfinish=()=>{fin();A.cancel()};B.onfinish=()=>B.cancel();flashShutter()}
+function go(ni,step=0){
+  const old=SC[st.cur],nw=SC[ni];const dir=ni>st.cur?1:(ni<st.cur?-1:0);
+  clearT();
+  if(dir===0){resetScene(nw);st.step=0;runStep(nw,0);hud();sched();return}
+  nw.root.classList.add('active');
+  st.cur=ni;st.sT0=st.el;
+  if(dir>0&&step===0){resetScene(nw);runTrans(old,nw,dir);runStep(nw,0)}
+  else{renderTo(nw,step);st.step=step;runTrans(old,nw,dir)}
+  hud();sched()}
+function next(){
+  const sc=SC[st.cur];
+  if(busy())renderTo(sc,st.step);
+  if(st.step<sc.steps.length-1){runStep(sc,st.step+1)}
+  else if(st.cur<SC.length-1){go(st.cur+1,0)}
+  else{hint('END OF CASE FILE');return}
+  sched()}
+function prev(){
+  const sc=SC[st.cur];
+  if(st.step>0){renderTo(sc,st.step-1);st.step--;hud()}
+  else if(st.cur>0){go(st.cur-1,SC[st.cur-1].steps.length-1)}
+  sched()}
+function skip(){const sc=SC[st.cur];renderTo(sc,st.step);hud()}
+function restart(){
+  if(st.cur===0){go(0,0)}else{const old=SC[st.cur];SC[0].root.classList.add('active');st.cur=0;resetScene(SC[0]);runTrans(old,SC[0],-1);runStep(SC[0],0)}
+  st.el=0;st.sT0=0;st.run=!!$('timer').classList.contains('on');hud();sched()}
+function jump(i){if(i===st.cur)return;const n=SC[i];if(i>st.cur){go(i,0)}else{go(i,n.steps.length-1)}}
+function sched(){clearTimeout(autoT);if(!st.auto)return;const sc=SC[st.cur];const beats=sc.steps.length;autoT=setTimeout(()=>{next()},BUD[st.cur]*1000/beats*(st.step===0?1:1))}
+
+/* ---------- HUD ---------- */
+function mmss(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function hud(){
+  const sc=SC[st.cur];$('hnum').textContent=String(st.cur+1).padStart(2,'0')+'/08';
+  QA('#segs i').forEach((x,i)=>x.classList.toggle('on',i<st.cur||(i===st.cur&&st.step>=sc.steps.length-1)));
+  const cur=QA('#segs i')[st.cur];if(cur){const b=cur.firstChild;b.style.transform='scaleX('+((st.step+1)/sc.steps.length)+')'}
+  QA('#segs i').forEach((x,i)=>{if(i>st.cur)x.firstChild.style.transform='scaleX(0)';else if(i<st.cur)x.firstChild.style.transform='scaleX(1)'});
+  $('srcnote').textContent=sc.src;document.title='The Market Investigation — Case 221026 · '+String(st.cur+1).padStart(2,'0')+' '+sc.name;
+  $('notes').innerHTML=`<h6>Scene ${st.cur+1} · ${sc.name} · target ${mmss(BUD[st.cur])}</h6>${sc.notes}`;
+  tick()}
+function tick(){
+  const t=$('timer');if(!t.classList.contains('on'))return;
+  const sc=Math.max(0,st.el-st.sT0);t.innerHTML=`${mmss(st.el)} <em>/ 05:00</em> &nbsp;·&nbsp; <em>SCENE ${st.cur+1}</em> ${mmss(sc)} <em>/ ${mmss(BUD[st.cur])}</em>${st.run?'':' <em>· PAUSED</em>'}`}
+setInterval(()=>{if(st.run){st.el+=.25;tick()}},250);
+
+/* ---------- fit / dock / input ---------- */
+function fit(){const vv=window.visualViewport,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight;st.scale=Math.min(w/1920,h/1080);stage.style.transform='scale('+st.scale+')'}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+let dockT;function showDock(){$('dock').classList.add('show');document.body.classList.remove('idle');clearTimeout(dockT);dockT=setTimeout(()=>{$('dock').classList.remove('show');document.body.classList.add('idle')},2800)}
+['pointermove','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,showDock,{passive:true}));
+function fullscreen(){const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el);else hint('USE ADD TO HOME SCREEN FOR FULLSCREEN')}}
+function toggleTimer(){const t=$('timer');t.classList.toggle('on');if(t.classList.contains('on')){st.run=true}else st.run=false;$('bTimer').classList.toggle('on',t.classList.contains('on'));tick()}
+function toggleNotes(){st.notes=!st.notes;$('notes').classList.toggle('on',st.notes);$('bNotes').classList.toggle('on',st.notes)}
+function toggleAuto(){st.auto=!st.auto;$('bAuto').textContent='Auto: '+(st.auto?'on':'off');$('bAuto').classList.toggle('on',st.auto);hint(st.auto?'AUTO-ADVANCE ON':'AUTO-ADVANCE OFF');sched()}
+function overlayOpen(){return $('ov').classList.contains('on')||$('help').classList.contains('on')||$('insp').classList.contains('on')}
+function closeOverlays(){['ov','insp'].forEach(i=>{const o=$(i);o.classList.remove('show');setTimeout(()=>o.classList.remove('on'),350)});$('help').classList.remove('on')}
+$('timer').addEventListener('click',()=>{st.run=!st.run;tick()});
+$('bNext').onclick=next;$('bPrev').onclick=prev;$('bSkip').onclick=skip;$('bRestart').onclick=restart;$('bTimer').onclick=toggleTimer;$('bNotes').onclick=toggleNotes;$('bSound').onclick=toggleSound;$('bFull').onclick=fullscreen;$('bAuto').onclick=toggleAuto;
+$('bHelp').onclick=()=>$('help').classList.toggle('on');$('bRefs').onclick=()=>openRefs();
+$('help').addEventListener('click',()=>$('help').classList.remove('on'));
+addEventListener('keydown',ev=>{
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key;
+  if(k==='Escape'){closeOverlays();return}
+  if(overlayOpen()&&!['ArrowRight','ArrowLeft'].includes(k))return;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){ev.preventDefault();if(overlayOpen())closeOverlays();else next()}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){ev.preventDefault();if(overlayOpen())closeOverlays();else prev()}
+  else if(k==='Home'){ev.preventDefault();restart()}
+  else if(k==='End'){ev.preventDefault();jump(SC.length-1)}
+  else if(k==='f'||k==='F')fullscreen();else if(k==='s'||k==='S')skip();else if(k==='n'||k==='N')toggleNotes();
+  else if(k==='t'||k==='T')toggleTimer();else if(k==='m'||k==='M')toggleSound();else if(k==='r'||k==='R')openRefs();
+  else if(k==='?'||k==='h'||k==='H')$('help').classList.toggle('on');
+  else if(/^[1-8]$/.test(k)&&ev.shiftKey===false&&false)jump(+k-1);
+  showDock()});
+let sx=0,sy=0,sT=0;
+$('viewport').addEventListener('pointerdown',ev=>{sx=ev.clientX;sy=ev.clientY;sT=Date.now()});
+$('viewport').addEventListener('pointerup',ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-sT<800&&!overlayOpen()){dx<0?next():prev()}});
+
+/* ---------- print (all scenes, backup PDF) ---------- */
+let printClone=null;
+addEventListener('beforeprint',()=>{
+  clearT();st.printing=true;
+  SC.forEach((sc,i)=>{
+    if(i===7){renderTo(sc,3);printClone=sc.root.cloneNode(true);printClone.id='s8-print';QA('[id]',printClone).forEach(x=>x.removeAttribute('id'));sc.root.parentNode.insertBefore(printClone,sc.root)}
+    renderTo(sc,sc.steps.length-1)});
+});
+addEventListener('afterprint',()=>{st.printing=false;if(printClone){printClone.remove();printClone=null}renderTo(SC[st.cur],st.step)});
+
+/* ---------- appendix overlay ---------- */
+function openRefs(tab=0){
+  const ov=$('ov');ov.classList.add('on');void ov.offsetWidth;ov.classList.add('show');
+  const tabs=['Sources','Closing data','Audit & flags'];
+  $('ovtb').innerHTML=tabs.map((t,i)=>`<button data-i="${i}" class="${i===tab?'on':''}">${t}</button>`).join('');
+  QA('#ovtb button').forEach(b=>b.onclick=()=>openRefs(+b.dataset.i));
+  $('ovb').innerHTML=[APX.sources(),APX.data(),APX.audit()][tab];$('ovb').scrollTop=0}
+$('ovx').onclick=closeOverlays;$('inspx').onclick=closeOverlays;
+$('ov').addEventListener('click',ev=>{if(ev.target===$('ov'))closeOverlays()});
+$('insp').addEventListener('click',ev=>{if(ev.target===$('insp'))closeOverlays()});
+/* ================= SCENES 1-4 ================= */
+function define(n,o){const sc=Object.assign({idx:n-1,root:$('s'+n)},o);SC[n-1]=sc;return sc}
+const rndf=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const NEG=v=>(v<0?MINUS:'+')+nf(Math.abs(v))+'%';
+
+/* ---------- SCENE 1 : THE CONFIDENTIAL CASE ---------- */
+function dossierHTML(k,stat){return `<div class="dos${stat?' static':''}">
+ <svg class="clip" style="left:600px;top:-34px" viewBox="0 0 44 110" width="44" height="110"><use href="#clipsvg"/></svg>
+ <div class="hd"><span>Market close record</span><span>File 221026 &middot; Sheet 1</span></div>
+ <div class="dt" id="ddt${k}">DATE LOGGED</div>
+ <div class="big" id="dbig${k}">22 OCTOBER 2026</div>
+ <div class="rec" id="r1${k}"><div class="nm">TASI<small>Tadawul All Share Index</small></div><div class="v" id="v1${k}">${MINUS}2.32%</div></div>
+ <div class="rec" id="r2${k}"><div class="nm">MT30<small>Large-cap equity index</small></div><div class="v" id="v2${k}">${MINUS}2.32%</div></div>
+ <div class="rec up" id="r3${k}"><div class="nm">SUKUK/BONDS<small>Fixed-income market index</small></div><div class="v" id="v3${k}">+0.55%</div>
+  <svg class="oval draw${stat?' in':''}" id="ov${k}" style="--d:1.1s" viewBox="0 0 330 100"><path d="M40 58C22 24 130 8 218 12C306 16 332 44 300 72C268 100 120 102 52 86C14 78 22 38 96 22" pathLength="1" style="stroke-width:4.5"/></svg></div>
+ <div class="foot" id="ft${k}">MARKET CLOSED &middot; UNUSUAL MARKET ACTIVITY DETECTED</div>
+ <div class="stamp${stat?' pre':''}" id="sto${k}" style="right:22px;bottom:26px;--r:7deg"><span class="st" style="font-size:34px">Case opened</span></div>
+</div>`}
+(function(){
+  const root=$('s1'),fw=$('fw1');fw.innerHTML=folderHTML(dossierHTML(1),1);
+  const words='Why did <em>two</em> indices fall together while the <em>third</em> moved in the <em>opposite</em> direction?'.split(' ');
+  $('q1t').innerHTML=words.map((w,i)=>`<span class="wr"><span style="--i:${i}">${w}</span></span>`).join(' ');
+  define(1,{name:'The Confidential Case',
+   src:'SRC · Report cover p.1 · Table 1 p.6 (22 Oct row) · Table 2 p.9',
+   notes:'On <b>22 October 2026</b> the Saudi market closes with unusual activity. Case <b>221026</b>. TASI fell 2.32%. MT30 fell 2.32%. But the Sukuk/Bonds index <b>rose</b> 0.55%. <i>Why did two indices fall together while the third moved in the opposite direction?</i>',
+   reset(){resetDom(root);['v11','v21','v31'].forEach(i=>$(i).textContent='');$('dbig1').textContent='';$('cam1').style.transform=''},
+   steps:[
+    ()=>{ // arrival: dark -> spotlight -> typewriter -> folder slides in -> CONFIDENTIAL slams
+     later(()=>$('spot1').classList.add('on'),150);
+     later(()=>typeInto($('tw1a'),'22 OCTOBER 2026',26),900);
+     later(()=>typeInto($('tw1b'),'MARKET CLOSED',26),1700);
+     later(()=>typeInto($('tw1c'),'UNUSUAL MARKET ACTIVITY DETECTED',32),2350);
+     later(()=>{fw.classList.add('here');sfx('paper')},3500);
+     later(()=>{shake();sfx('thud');fw.firstChild.classList.add('bump');$('s1tw').classList.add('dim')},4150);
+     later(()=>stamp($('stc1'),{big:true,target:fw.firstChild}),5100);
+    },
+    ()=>{ // folder opens in 3D; records revealed
+     fw.classList.add('here','settle','right','open');$('s1tw').classList.add('dim');sfx('folder');
+     later(()=>{$('ddt1').classList.add('in');$('dbig1').classList.add('in');typeInto($('dbig1'),'22 OCTOBER 2026',24)},1500);
+     later(()=>{$('r11').classList.add('in');countTo($('v11'),2.32,650,v=>MINUS+nf(v)+'%')},2150);
+     later(()=>{$('r21').classList.add('in');countTo($('v21'),2.32,650,v=>MINUS+nf(v)+'%')},2500);
+     later(()=>{$('r31').classList.add('in');countTo($('v31'),.55,650,v=>'+'+nf(v)+'%')},2850);
+     later(()=>$('ov1').classList.add('in'),3500);
+     later(()=>{$('ft1').classList.add('in');stamp($('sto1'),{target:fw.firstChild})},3900);
+    },
+    ()=>{ // the question
+     $('cam1').style.transform='scale(1.2) translateX(-130px)';$('dim1').classList.add('on');
+     later(()=>{$('q1').classList.add('on');revealWords($('q1t'))},800);
+    }]});
+})();
+
+/* ---------- SCENE 2 : SUBJECTS UNDER INVESTIGATION ---------- */
+(function(){
+  const root=$('s2');
+  function skyline(w,h,n,seed,tall){const r=rndf(seed);let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="sg${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc7b8"/><stop offset="1" stop-color="#7d7262"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#sg${seed})"/><circle cx="${w*.74}" cy="${h*.3}" r="${h*.16}" fill="#e8e0cf" opacity=".5"/>`;
+    const bw=w/n;for(let i=0;i<n;i++){const bh=h*(tall?(.3+r()*.55):(.15+r()*.5));const shade=Math.floor(25+r()*30);const x=i*bw;
+      s+=`<rect x="${x+.6}" y="${h-bh}" width="${bw-1.2}" height="${bh}" fill="rgb(${shade+10},${shade+4},${shade})"/>`;
+      if(tall)for(let y=h-bh+6;y<h-6;y+=7)if(r()>.55)s+=`<rect x="${x+2}" y="${y}" width="${bw-4}" height="2" fill="#cfc7b8" opacity=".4"/>`;
+      else if(!tall&&r()>.8)s+=`<rect x="${x+bw*.35}" y="${h-bh+4}" width="2" height="2" fill="#cfc7b8" opacity=".5"/>`}
+    return s+'</svg>'}
+  $('phA').innerHTML=skyline(380,180,42,7,false);$('phB').innerHTML=skyline(280,132,30,19,true);
+  const subB=$('subB');const s2=$$(`<div class="stamp" id="st2" style="left:214px;top:44px;--r:-7deg"><span class="st" style="font-size:30px;line-height:1.05">Under<br>investigation<small>CASE 221026</small></span></div>`);subB.appendChild(s2);
+  define(2,{name:'Subjects Under Investigation',
+   src:'SRC · Report §1 p.3 · §2 Introduction p.5 · Table 1 p.6',
+   notes:'Three subjects. <b>TASI</b>, the Tadawul All Share Index, is the main benchmark of the Saudi Exchange: the whole equity market. <b>MT30</b> tracks the 30 largest, most liquid companies: large caps. The <b>Sukuk/Bonds Market Index</b> reflects government and corporate sukuk and bonds: <b>fixed income</b>. TASI and MT30 are equity indices; the third is a different asset class. Now we rewind the records to <b>13 September</b>.',
+   reset(){resetDom(root);$('t2date').textContent='22 OCT 2026';$('t2rule').style.transform='translateX(-858px)'},
+   steps:[
+    ()=>{$('s2title').classList.add('in');later(()=>{$('subA').classList.add('in');sfx('paper')},1000)},
+    ()=>{$('subB').classList.add('in');sfx('paper')},
+    ()=>{$('subC').classList.add('in');sfx('paper');later(()=>stamp($('st2'),{target:$('subB')}),1250)},
+    ()=>{$('tape2').classList.add('in');sfx('pull');
+      later(()=>tween(2300,p=>{const d=39*(1-p);$('t2date').textContent=dayLabel(Math.round(d))+' 2026';$('t2rule').style.transform=`translateX(${-d*22}px)`},e.io),500)}
+   ]});
+})();
+
+/* ---------- SCENE 3 : EVIDENCE ROOM ---------- */
+const EVID=[
+ {k:'A',t:'Daily Closing Prices',x:770,y:120,w:470,h:620,rot:-3,pg:'PDF P.6 · TABLE 1',cls:'paper lt',pin:235},
+ {k:'B',t:'Daily % Changes',x:1210,y:70,w:310,h:540,rot:2.5,pg:'PDF P.6 · CALCULATED',cls:'paper',pin:155},
+ {k:'C',t:'Economic & Market Events',x:1470,y:150,w:410,h:410,rot:-2,pg:'PDF P.7–9 · TABLE 2',cls:'paper old',pin:205,torn:true},
+ {k:'D',t:'Correlation Analysis',x:1230,y:680,w:430,h:330,rot:1.5,pg:'PDF P.10 · TABLES 3a/3b',cls:'paper lt',pin:215},
+ {k:'E',t:'10-Day Simple Moving Average',x:1500,y:590,w:380,h:400,rot:-1.5,pg:'PDF P.12 · FIGURE 1',cls:'paper',pin:190}];
+function evBody(k){
+  if(k==='A'){const idx=[0,1,2,3,4,5,6,7,8,9,10,11];const row=i=>`<tr><td>${fmtD(ROWS[i][0])}</td><td>${nf(TS[i])}</td><td>${nf(MS[i])}</td><td>${nf(SS[i])}</td></tr>`;
+    return `<table class="t"><tr><th>DATE</th><th>TASI</th><th>MT30</th><th>SUKUK</th></tr>${idx.map(row).join('')}<tr><td colspan="4" style="text-align:center;letter-spacing:.4em">&middot; &middot; &middot;</td></tr>${row(28)}</table><div class="hand" style="margin-top:22px;font-size:26px">Source: Saudi Exchange, daily.</div><div class="mono-l" style="font-size:13px;margin-top:10px;color:#4a3f35">29 closes &middot; 13 Sep &ndash; 22 Oct</div>`}
+  if(k==='B'){const r=RET[0].slice(1);let s=`<svg width="266" height="${r.length*11.4+4}" style="margin-top:2px">`;r.forEach((v,i)=>{const w=Math.abs(v)/2.32*108;s+=`<rect x="${v<0?133-w:133}" y="${i*11.4+2}" width="${Math.max(w,1)}" height="8" fill="${v<0?'#231A16':'#5B1C18'}"/>`});s+=`<line x1="133" x2="133" y1="0" y2="${r.length*11.4+4}" stroke="#231A16" stroke-width="1"/></svg>`;
+    return `<div class="mono-l" style="font-size:12px;margin-bottom:4px;color:#4a3f35">(Close &divide; Prev. close) &minus; 1</div>${s}<div class="mono-l" style="font-size:12px;color:#4a3f35">TASI shown &middot; 28 sessions</div>`}
+  if(k==='C'){const L=[['15 SEP','Regional tensions; SAR 1.64 bn sukuk'],['16 SEP','SAMA raises repo rate 25 bp'],['20 OCT','SAR 6.749 bn sukuk; energy-site attacks'],['22 OCT','Renewed attacks; widespread selling']];
+    return L.map(([d,t])=>`<div style="display:flex;gap:12px;border-top:1px solid rgba(35,26,22,.5);padding:7px 0;font:500 17px/1.3 var(--sans)"><b style="font:600 15px var(--mono);letter-spacing:.08em;min-width:66px;padding-top:2px">${d}</b><span>${t}</span></div>`).join('')+`<div class="hand" style="font-size:22px;margin-top:6px">Reported factors, not proven causes</div>`}
+  if(k==='D'){const L=[['TASI ↔ MT30',.9891],['TASI ↔ SUKUK',.0667],['MT30 ↔ SUKUK',.0624]];
+    return L.map(([n,v])=>`<div style="margin:10px 0 0"><div style="display:flex;justify-content:space-between;font:600 15px var(--mono);letter-spacing:.08em"><span>${n}</span><span>${v.toFixed(4)}</span></div><div style="height:12px;background:rgba(35,26,22,.2);margin-top:4px"><div style="height:100%;width:${v*100}%;background:${v>.5?'#5B1C18':'#231A16'}"></div></div></div>`).join('')+`<div class="mono-l" style="font-size:12px;margin-top:12px;color:#4a3f35">Daily % changes &middot; matrix 3a</div>`}
+  if(k==='E'){const W=256,H=170,xs=DAYS.map(d=>d/39*W),y=v=>H-(v-9600)/1350*H;
+    const p1=TS.map((v,i)=>(i?'L':'M')+xs[i].toFixed(1)+' '+y(v).toFixed(1)).join(' ');const p2=SMA.map((v,i)=>v==null?'':((i===9?'M':'L')+xs[i].toFixed(1)+' '+y(v).toFixed(1))).join(' ');
+    return `<svg width="${W}" height="${H+10}" style="margin-top:4px;overflow:visible"><path d="${p1}" fill="none" stroke="#231A16" stroke-width="2.5"/><path d="${p2}" fill="none" stroke="#5D5249" stroke-width="3.5" stroke-dasharray="9 5"/><circle cx="${xs[16]}" cy="${y(TS[16])}" r="9" fill="none" stroke="#5B1C18" stroke-width="2.5"/></svg><div class="hand" style="font-size:22px;margin-top:8px">crossover 5&ndash;6 Oct &rarr; ?</div>`}
+}
+function inspHTML(k){
+  const E=EVID.find(x=>x.k===k);
+  const head=`<div class="mono-l" style="color:var(--ink)">EVIDENCE ${k} &middot; ${E.pg}</div><h2>${E.t}</h2>`;
+  if(k==='A'){const col=(a,b)=>`<table class="t"><tr><th>DATE</th><th>TASI</th><th>MT30</th><th>SUKUK/BONDS</th></tr>${ROWS.slice(a,b).map((r,i)=>`<tr><td>${fmtD(r[0])}</td><td>${nf(r[1])}</td><td>${nf(r[2])}</td><td>${nf(r[3])}</td></tr>`).join('')}</table>`;
+    return head+`<p>Daily closing levels for the three indices, obtained from the <b>Saudi Exchange</b> (report &sect;2, p.5). 29 closing observations from 13 Sep to 22 Oct 2026.</p><div class="cols"><div class="col">${col(0,15)}</div><div class="col">${col(15,29)}</div></div>`}
+  if(k==='B'){const strips=[['TASI',0,'#231A16'],['MT30',1,'#5D5249'],['SUKUK/BONDS',2,'#5B1C18']].map(([n,j,c])=>{const r=RET[j].slice(1);return `<div style="margin:8px 0"><div class="mono-l" style="font-size:13px">${n}</div><svg width="1180" height="74">${r.map((v,i)=>{const h=Math.abs(v)/2.32*32;return `<rect x="${i*42+6}" y="${v<0?37:37-h}" width="30" height="${Math.max(h,1.5)}" fill="${c}" opacity="${v<0?1:.6}"/>`}).join('')}<line x1="0" x2="1180" y1="37" y2="37" stroke="#231A16"/></svg></div>`}).join('');
+    return head+`<div class="fx">%Chg = (Close<sub>t</sub> &divide; Close<sub>t&minus;1</sub>) &minus; 1</div><p>Recalculated from Table 1 and matched to the report&rsquo;s printed daily changes to two decimals. Bars above the line are gains (lighter), below are declines.</p>${strips}`}
+  if(k==='C'){const L=[['15 SEP','Renewed Houthi attacks; reduced Hormuz shipping; SAR 1.64 bn government sukuk issuance'],['16 SEP','SAMA: repo 4.25% → 4.50%; reverse repo 3.75% → 4.00%'],['21 SEP','Three-month SAIBOR up ~6 bp to 5.05%'],['24 SEP','Selling pressure in major stocks (Al Rajhi ≈ −2%)'],['4 OCT','Rebound after four consecutive declines'],['8 OCT','Strikes on Saudi airports; hundreds of flights cancelled'],['14 OCT','Reported attack on Aramco HQ (13 Oct); IMF forecasts 3.3% contraction in 2026'],['20 OCT','Claimed attacks on energy facilities; Brent briefly $111.75; SAR 6.749 bn sukuk issuance'],['22 OCT','Renewed Houthi attacks; Saudi National Bank −5.1%']];
+    return head+`<p>Events and forces that the report lists as <b>reported or potential contributing factors</b> (Table 2). They are not independently verified causes.</p>`+L.map(([d,t])=>`<div style="display:flex;gap:16px;border-top:1px solid rgba(35,26,22,.4);padding:6px 0;font:500 19px/1.35 var(--sans)"><b style="font:600 16px var(--mono);min-width:76px">${d}</b><span>${t}</span></div>`).join('')}
+  if(k==='D'){const mx=(t,M)=>`<div class="col"><div class="mono-l" style="font-size:14px;margin:14px 0 6px">${t}</div><table class="t"><tr><th></th><th>TASI</th><th>MT30</th><th>SUKUK</th></tr>${['TASI','MT30','SUKUK/BONDS'].map((n,i)=>`<tr><td>${n}</td>${M[i].map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    return head+`<p>Correlation coefficients between the three indicators. <b>Daily % changes</b> measure day-to-day co-movement and diversification; <b>closing prices</b> are inflated by the shared downward trend (report p.14).</p><div class="cols">${mx('TABLE 3a · DAILY % CHANGES',DM)}${mx('TABLE 3b · CLOSING PRICES',PM)}</div><p style="margin-top:22px"><i>Correlation measures co-movement, not causation.</i></p>`}
+  if(k==='E'){const W=1180,H=300,xs=DAYS.map(d=>d/39*W),y=v=>H-(v-9600)/1350*H;
+    const p1=TS.map((v,i)=>(i?'L':'M')+xs[i].toFixed(1)+' '+y(v).toFixed(1)).join(' ');const p2=SMA.map((v,i)=>v==null?'':((i===9?'M':'L')+xs[i].toFixed(1)+' '+y(v).toFixed(1))).join(' ');
+    return head+`<div class="fx">SMA<sub>10</sub> = mean of the last 10 closing values</div><p>First value on 27 Sep (the 10th observation). Crossover: <b>6 Oct 2026</b>, TASI 10,589.95 vs SMA 10,540.53 (report p.14); back below the SMA on 8 Oct.</p><svg width="${W}" height="${H+20}" style="margin-top:10px;overflow:visible"><path d="${p1}" fill="none" stroke="#231A16" stroke-width="3.5"/><path d="${p2}" fill="none" stroke="#5D5249" stroke-width="5" stroke-dasharray="14 8"/><circle cx="${xs[16]}" cy="${y(TS[16])}" r="14" fill="none" stroke="#5B1C18" stroke-width="3"/></svg><p class="mono" style="font-size:15px">Solid: TASI close &nbsp;&middot;&nbsp; Dashed: 10-day SMA &nbsp;&middot;&nbsp; Circle: crossover</p>`}
+}
+function openInspect(k){const o=$('insp');$('inspb').innerHTML=inspHTML(k);o.classList.add('on');void o.offsetWidth;o.classList.add('show');sfx('paper')}
+(function(){
+  const root=$('s3'),wrap=$('evs'),pins=[];
+  EVID.forEach((E,i)=>{
+    const ev=$$(`<div class="ev" data-k="${E.k}" style="left:${E.x}px;top:${E.y}px;width:${E.w}px;height:${E.h}px;--rot:${E.rot}deg">
+     <div class="env"></div>
+     <div class="doc ${E.cls}" ${E.torn?'style="clip-path:polygon(0 1%,6% 0,14% 1.4%,25% 0,38% 1.2%,52% 0,66% 1.3%,80% 0,92% 1%,100% 0,100% 98.8%,93% 100%,80% 98.6%,66% 100%,50% 98.8%,36% 100%,22% 98.7%,10% 100%,0 98.6%)"':''}>
+      <div class="no">EVIDENCE ${E.k}</div><h4 ${E.k==='E'||E.k==='D'?'style="font-size:31px"':''}>${E.t}</h4>${evBody(E.k)}<div class="pg">${E.pg}</div></div>
+     <div class="insp">INSPECT &rsaquo;</div>
+     <svg class="pin" style="left:${E.pin}px;top:6px;z-index:7"><use href="#pinsvg"/></svg></div>`);
+    ev.addEventListener('click',()=>{if(ev.classList.contains('in'))openInspect(E.k)});wrap.appendChild(ev);pins.push([E.x+E.pin,E.y+6])});
+  const P=pins;let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [a,b]=[P[i-1],P[i]];d+=` C${a[0]+60} ${a[1]-50}, ${b[0]-60} ${b[1]-60}, ${b[0]} ${b[1]}`}
+  $('thread3').innerHTML=`<path d="${d}" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s linear"/>`;
+  $('seqs').innerHTML=P.map((p,i)=>`<div class="seq" data-i="${i}" style="left:${p[0]-70}px;top:${p[1]-34}px;opacity:0;transition:opacity .5s,transform .6s;transform:scale(.4)">${i+1}</div>`).join('');
+  const seqs=QA('.seq',root);
+  define(3,{name:'Evidence Room',
+   src:'SRC · Report §2–6 pp.5–12 · daily data: Saudi Exchange (n.d.)',
+   notes:'Every movement leaves evidence. <b>A</b>: daily closing prices from the Saudi Exchange. <b>B</b>: daily percentage changes calculated from them. <b>C</b>: the economic and market events reported in our sources. <b>D</b>: correlation analysis. <b>E</b>: a 10-day simple moving average on TASI. <i>Click any exhibit to inspect it.</i>',
+   reset(){resetDom(root);$('thread3').classList.remove('in');seqs.forEach(s=>{s.style.opacity=0;s.style.transform='scale(.4)'})},
+   steps:[
+    ()=>{$('s3title').classList.add('in');later(()=>{$('s3sub').classList.add('in');$('env3').classList.add('in')},900)},
+    ()=>{QA('.ev',root).forEach((el,i)=>later(()=>{el.classList.add('in');sfx('paper')},i*430));later(()=>stamp($('st3'),{target:$('env3')}),2500)},
+    ()=>{$('thread3').classList.add('in');seqs.forEach((s,i)=>later(()=>{s.style.opacity=1;s.style.transform='none'},300+i*480));sfx('pull')}
+   ]});
+  $('s3sub').setAttribute('data-s','1');$('env3').setAttribute('data-s','1');
+})();
+
+/* ---------- SCENE 4 : RECONSTRUCTION OF EVENTS ---------- */
+const EV4=[
+ {d:'2026-09-15',tag:'REPORTED FACTOR',b:'Renewed Houthi attacks on Saudi Arabia and reduced Hormuz shipping raised regional-stability concerns.',b2:'Also reported: SAR 1.64 bn government sukuk issuance.',src:'Reuters 2026a · NDMC 2026a'},
+ {d:'2026-09-16',tag:'REPORTED FACTOR',b:'SAMA raised the Repo Rate 25 bp to 4.50% and the Reverse Repo Rate 25 bp to 4.00%.',b2:'Higher yield expectations weighed on existing sukuk and bonds.',src:'Saudi Central Bank 2026'},
+ {d:'2026-09-21',tag:'REPORTED FACTOR',b:'Three-month SAIBOR rose about 6 bp to 5.05%, lifting financing-cost concerns.',b2:'',src:'Aleqtisadiah 2026'},
+ {d:'2026-09-24',tag:'REPORTED FACTOR',b:'Selling pressure in major stocks: Al Rajhi Bank about −2%, Saudi Aramco about +0.6%.',b2:'',src:'Argaam 2026a'},
+ {d:'2026-10-04',tag:'TEMPORARY REBOUND',b:'TASI rebounded after four consecutive sessions of declines, with broad market gains.',b2:'',src:'Saudi Exchange n.d.'},
+ {d:'2026-10-08',tag:'REPORTED FACTOR',b:'Houthi missile and drone strikes targeted Saudi airports, including Riyadh; hundreds of flights cancelled.',b2:'',src:'Elevare360 2026 · Argaam Plus 2026a'},
+ {d:'2026-10-14',tag:'REPORTED FACTOR',b:'Reported missile attack on Aramco’s Dhahran HQ (13 Oct). IMF forecast a 3.3% contraction in 2026.',b2:'',src:'The National 2026 · Al Jazira Capital 2026'},
+ {d:'2026-10-20',tag:'REPORTED FACTOR',b:'Claimed attacks on energy facilities; Brent briefly $111.75. NDMC closed a SAR 6.749 bn sukuk issuance.',b2:'TASI close 9,952.06: lowest since April 2021.',src:'Finimize 2026 · NDMC 2026b'},
+ {d:'2026-10-22',tag:'REPORTED FACTOR',b:'Renewed Houthi attacks raised regional risk and energy-supply fears. Saudi National Bank shares fell 5.1%.',b2:'',src:'Reuters 2026b · Argaam 2026b'}];
+(function(){
+  const root=$('s4'),wall=$('wall'),cards=$('cards4');
+  const X=i=>120+i*420,Y=[300,470,290,470,300,470,290,470,300],ROT=[-1.5,1.2,-.8,1.6,-1.2,.9,-1.6,1.1,-.7];
+  const tornP='polygon(0 0,100% 0,100% 98.4%,95% 99.6%,89% 98.2%,82% 100%,74% 98.4%,66% 99.7%,58% 98.3%,49% 100%,41% 98.5%,33% 99.8%,24% 98.4%,15% 100%,7% 98.6%,0 99.5%)';
+  let thr='',pds='';const P=[];
+  EV4.forEach((E,i)=>{const ci=idxOf(E.d),rp=REP[ci],x=X(i),y=Y[i];
+    const rows=[['TASI',rp[0]],['MT30',rp[1]],['SUKUK',rp[2]]].map(([n,v])=>{const w=Math.max(2,Math.min(85,Math.abs(v)*36));return `<div class="rr"><span class="n">${n}</span><div class="bw"><i class="${v>=0?'u':''}" style="left:${v<0?`calc(50% - ${w}px)`:'50%'};width:${w}px;--o:${v<0?'100%':'0%'}"></i></div><span class="v">${NEG(v)}</span></div>`}).join('');
+    const dd=+E.d.slice(8);
+    cards.appendChild($$(`<div class="evc" id="evc${i}" style="left:${x}px;top:${y}px;--rot:${ROT[i]}deg"><svg class="pin" style="left:330px;top:8px"><use href="#pinsvg"/></svg>
+      <div class="pp paper ${i%2?'old':''}" ${i%2?`style="clip-path:${tornP}"`:''}><div class="tag">${E.tag}</div><div class="dtt">${dd} <small>${MON[+E.d.slice(5,7)-1]} 2026</small></div>
+      <div class="bd">${E.b}${E.b2?`<b>${E.b2}</b>`:''}</div><div class="rc">${rows}</div><div class="mono-l" style="font-size:11px;margin-top:8px;color:#4a3f35;letter-spacing:.08em">${E.src}</div></div></div>`));
+    P.push([x+330,y+8]);pds+=`<circle cx="${x+330}" cy="${y+8}" r="9" fill="#17100d" opacity=".7"/>`});
+  const evc8=$('evc8').querySelector('.pp');evc8.appendChild($$(`<div class="stamp" id="st4" style="left:150px;top:26px;--r:-8deg"><span class="st" style="font-size:26px">Key finding</span></div>`));
+  let skel='M'+P.map(p=>p.join(' ')).join(' L');
+  const segs=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];segs.push(`M${a[0]} ${a[1]} C${a[0]+170} ${a[1]+70}, ${b[0]-170} ${b[1]+70}, ${b[0]} ${b[1]}`)}
+  $('thr4').innerHTML=`<path d="${segs.join(' ')}" fill="none" stroke="rgba(230,222,207,.16)" stroke-width="2" stroke-dasharray="3 9" style="stroke-dashoffset:0;transition:none"/>${pds}`+segs.map((d,i)=>`<path id="seg${i}" d="${d}" pathLength="1"/>`).join('');
+  /* trace strip */
+  const TW=1400,TH=120,tx=d=>d/39*TW,ty=v=>TH-8-(v-9600)/1350*(TH-30);
+  let tl=TS.map((v,i)=>(i?'L':'M')+tx(DAYS[i]).toFixed(1)+' '+ty(v).toFixed(1)).join(' ');
+  const evMk=EV4.map(E=>{const i=idxOf(E.d);return `<line x1="${tx(DAYS[i])}" x2="${tx(DAYS[i])}" y1="${ty(TS[i])}" y2="${TH}" stroke="#8E352B" stroke-width="2"/><circle cx="${tx(DAYS[i])}" cy="${ty(TS[i])}" r="5" fill="#8E352B"/>`}).join('');
+  const lbl=[0,7,14,21,28,35,39].map(d=>`<text x="${tx(d)}" y="${TH+16}" fill="#A7A097" font-size="13" font-family="IBM Plex Mono,Courier New,monospace" text-anchor="middle">${dayLabel(d)}</text>`).join('');
+  $('tracesvg').setAttribute('viewBox',`-10 0 ${TW+20} ${TH+22}`);$('tracesvg').setAttribute('height',TH+22);
+  $('tracesvg').innerHTML=`<path d="${tl} L${TW} ${TH} L0 ${TH}Z" fill="rgba(167,160,151,.14)"/><path d="${tl}" fill="none" stroke="#E6DECF" stroke-width="3"/>${evMk}${lbl}<g id="ph" style="transition:transform 1.4s cubic-bezier(.55,.05,.2,1);transform:translate(${TW}px,0)"><line x1="0" x2="0" y1="0" y2="${TH}" stroke="#E6DECF" stroke-width="1.5" stroke-dasharray="4 4"/></g><circle id="phd" r="8" cx="0" cy="0" fill="#231A16" stroke="#E6DECF" stroke-width="3" style="transition:transform 1.4s cubic-bezier(.55,.05,.2,1)"/>`;
+  const FOC=[null,[0],[1],[4],[5,6],[7],[8]],MAXS=[-1,0,1,4,6,7,8,8];
+  const cardH=i=>$('evc'+i).offsetHeight||480;
+  function cam(k,cx,cy,sy){wall.style.transform=`translate(${960-k*cx}px,${sy-k*cy}px) scale(${k})`}
+  function apply(step){
+    const foc=FOC[step]||[];const ms=MAXS[step];
+    EV4.forEach((E,i)=>{const el=$('evc'+i);el.classList.toggle('seen',i<=ms);el.classList.toggle('dimmed',i<=ms&&step<7&&!foc.includes(i))});
+    for(let i=0;i<8;i++)$('seg'+i).classList.toggle('in',i+1<=ms);
+    if(step===0||step===7)cam(.48,2000,540,0),wall.style.transform='translate(0px,215px) scale(.48)';
+    else if(foc.length===2){const cx=(X(foc[0])+X(foc[1]))/2+190,cy=(Y[foc[0]]+Y[foc[1]])/2+cardH(foc[0])/2;cam(.92,cx,cy,455)}
+    else{const i=foc[0];cam(1.14,X(i)+190,Y[i]+cardH(i)/2,455)}
+    /* playhead */
+    const di=step===0||step===7?28:idxOf(EV4[(foc[foc.length-1])].d);const px=tx(DAYS[di]),py=ty(TS[di]);
+    $('ph').style.transform=`translate(${px}px,0)`;$('phd').style.transform=`translate(${px}px,${py}px)`;
+    $('trd').innerHTML=(step===0||step===7)?`<b>13 SEP &rarr; 22 OCT</b>TASI close, 29 sessions`:`<b>${fmtD(ROWS[di][0])}</b>TASI ${nf(TS[di])} &middot; ${NEG(REP[di][0])}`}
+  define(4,{name:'Reconstruction of Events',
+   src:'SRC · Report Table 2 pp.7–9 (Appendix B p.18) · Table 1 p.6 · factors are reported, not proven causes',
+   notes:'We reconstruct the decline. <b>15 Sep</b>: regional tensions and a SAR 1.64 bn sukuk issuance. <b>16 Sep</b>: SAMA lifts policy rates 25 bp. <b>4 Oct</b>: a temporary rebound. <b>8–14 Oct</b>: attacks on airports and Aramco, IMF contraction forecast. <b>20 Oct</b>: SAR 6.749 bn sukuk issuance and energy-site attacks. <b>22 Oct</b>: both equity indices fall 2.32%. These are <i>reported contributing factors</i>, not proven causes.',
+   reset(){resetDom(root);$('s4note').style.opacity=0;apply(0)},
+   steps:[
+    ()=>{apply(0);$('s4head').classList.add('in');$('s4note').style.opacity=1;sfx('paper')},
+    ()=>{apply(1);sfx('pull')},()=>{apply(2);sfx('pull')},()=>{apply(3);sfx('pull')},()=>{apply(4);sfx('pull')},()=>{apply(5);sfx('pull')},
+    ()=>{apply(6);sfx('pull');later(()=>stamp($('st4'),{target:$('evc8')}),1500)},
+    ()=>{apply(7);sfx('pull')}
+   ]});
+  $('s4note').style.opacity=0;$('s4note').style.transition='opacity 1s';
+})();
+/* ================= SCENES 5-8 + APPENDIX ================= */
+function scribble(cx,cy,rx,ry,j=.07,turns=1.06){const pts=[];const n=26;for(let i=0;i<=n*turns;i++){const a=-.5+i/n*2*Math.PI;const k=1+j*Math.sin(a*3+1)+.05*(i/n);pts.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')}
+function lensSVG(id,r){return `<g class="lens" id="${id}" style="opacity:0;transition:opacity .6s"><clipPath id="${id}c"><circle r="${r}"/></clipPath>
+ <g clip-path="url(#${id}c)"><circle r="${r}" fill="#b4ad9f"/><use id="${id}u" href=""/></g>
+ <circle r="${r}" fill="url(#glass)"/><circle r="${r}" fill="none" stroke="#3a2d26" stroke-width="9"/><circle r="${r-5}" fill="none" stroke="#A7A097" stroke-opacity=".55" stroke-width="1.5"/>
+ <line x1="${r*.72}" y1="${r*.72}" x2="${r*1.6}" y2="${r*1.6}" stroke="#231A16" stroke-width="20" stroke-linecap="round"/><line x1="${r*.78}" y1="${r*.7}" x2="${r*1.55}" y2="${r*1.47}" stroke="#847768" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g>`}
+const GLASS=`<radialGradient id="glass" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient>`;
+
+/* ---------- SCENE 5 : FINANCIAL FORENSICS ---------- */
+(function(){
+  const root=$('s5'),svg=$('ch5');const W=1322,H=640,L=84,R=250,Tm=24,B=56,PW=W-L-R,PH=H-Tm-B;
+  const X=d=>L+d/39*PW,Y=v=>Tm+(102-v)/14*PH;const NT=NORM(TS),NM=NORM(MS),NB=NORM(SS);
+  const P=a=>a.map((v,i)=>(i?'L':'M')+X(DAYS[i]).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  let g='';for(let v=88;v<=102;v+=2)g+=`<line x1="${L}" x2="${L+PW}" y1="${Y(v)}" y2="${Y(v)}" stroke="#231A16" stroke-opacity=".16"/><text x="${L-12}" y="${Y(v)+5}" text-anchor="end" font-size="16" fill="#3f352c">${v}</text>`;
+  [0,7,14,21,28,35,39].forEach(d=>{g+=`<line x1="${X(d)}" x2="${X(d)}" y1="${Tm}" y2="${Tm+PH}" stroke="#231A16" stroke-opacity=".1"/><text x="${X(d)}" y="${Tm+PH+30}" text-anchor="middle" font-size="16" fill="#3f352c">${dayLabel(d)}</text>`});
+  g+=`<line x1="${L}" x2="${L+PW}" y1="${Y(100)}" y2="${Y(100)}" stroke="#231A16" stroke-width="2" stroke-dasharray="7 6" opacity=".7"/><text x="${L+PW+10}" y="${Y(100)-24}" font-size="14" fill="#3f352c" letter-spacing="1">BASE 100</text>`;
+  const clipG=`<g clip-path="url(#clip5)"><path d="${P(NB)}" fill="none" stroke="#3A1412" stroke-width="5" stroke-linejoin="round"/>${NB.map((v,i)=>`<circle cx="${X(DAYS[i])}" cy="${Y(v)}" r="5" fill="#b4ad9f" stroke="#3A1412" stroke-width="2.5"/>`).join('')}<path d="${P(NM)}" fill="none" stroke="#5D5249" stroke-width="4.5" stroke-dasharray="16 8" stroke-linejoin="round"/><path d="${P(NT)}" fill="none" stroke="#231A16" stroke-width="5.5" stroke-linejoin="round"/></g>`;
+  const ex=X(39)+18;
+  const labels=`<g id="lab5" style="opacity:0;transition:opacity .6s" font-size="19" font-weight="600"><text x="${ex}" y="${Y(NT[28])+20}" fill="#231A16">TASI ${nf(NT[28])}</text><text x="${ex}" y="${Y(NM[28])-8}" fill="#4a3f35">MT30 ${nf(NM[28])}</text><text x="${ex}" y="${Y(NB[28])+6}" fill="#3A1412">SUKUK/BONDS ${nf(NB[28])}</text></g>`;
+  svg.innerHTML=`<defs><clipPath id="clip5"><rect id="cr5" x="${L-6}" y="0" width="0" height="${H}"/></clipPath>${GLASS}</defs><g id="inner5">${g}${clipG}${labels}</g>
+   <g id="mk5" style="opacity:0"><line id="mkl" y1="${Tm}" y2="${Tm+PH}" stroke="#231A16" stroke-width="1.5" stroke-dasharray="5 4"/><rect id="mkr" y="${Tm-28}" width="116" height="24" fill="#231A16"/><text id="mkt" y="${Tm-10}" font-size="16" fill="#E6DECF" text-anchor="middle"></text>
+    <circle id="h1" r="7.5" fill="#231A16" stroke="#b4ad9f" stroke-width="2"/><circle id="h2" r="7" fill="#5D5249" stroke="#b4ad9f" stroke-width="2"/><circle id="h3" r="7.5" fill="#3A1412" stroke="#b4ad9f" stroke-width="2"/></g>
+   <g id="rd5" style="opacity:0"><rect x="${L+16}" y="${Y(94.4)}" width="330" height="126" fill="#231A16" opacity=".93"/><text id="rdd" x="${L+32}" y="${Y(94.4)+30}" font-size="20" font-weight="600" fill="#E6DECF" letter-spacing="2"></text><text id="rd1" x="${L+32}" y="${Y(94.4)+60}" font-size="16" fill="#E6DECF"></text><text id="rd2" x="${L+32}" y="${Y(94.4)+86}" font-size="16" fill="#cfc7b8"></text><text id="rd3" x="${L+32}" y="${Y(94.4)+112}" font-size="16" fill="#d8b9ad"></text></g>
+   <g id="ink5"><g class="draw" id="c5a" style="--d:1.1s"><path d="${scribble(X(39)-66,Y(89.55),84,56)}" pathLength="1" fill="none" stroke="#5B1C18" stroke-width="4.5" stroke-linecap="round"/></g>
+    <g class="draw" id="c5b" style="--d:.9s"><path d="${scribble(X(39)-70,Y(99.3),92,32)}" pathLength="1" fill="none" stroke="#5B1C18" stroke-width="4.5" stroke-linecap="round"/></g>
+    <text id="n5a" x="${X(3)}" y="${Y(89.2)}" font-family="Segoe Script,Bradley Hand,Snell Roundhand,cursive" font-size="30" fill="#5B1C18" style="opacity:0;transition:opacity .8s" transform="rotate(-3 ${X(3)} ${Y(89.2)})">both equity indices: about &#8722;10%</text>
+    <text id="n5b" x="${X(18)}" y="${Y(101.45)}" font-family="Segoe Script,Bradley Hand,Snell Roundhand,cursive" font-size="30" fill="#5B1C18" style="opacity:0;transition:opacity .8s" transform="rotate(-2 ${X(18)} ${Y(101.45)})">fixed income: nearly flat</text></g>
+   <g id="tt5" style="opacity:0;pointer-events:none"><line id="ttl" y1="${Tm}" y2="${Tm+PH}" stroke="#5B1C18" stroke-width="2"/><rect id="ttr" width="310" height="112" fill="#231A16" opacity=".96"/><text id="tt0" font-size="17" font-weight="600" fill="#E6DECF"></text><text id="tt1" font-size="15" fill="#E6DECF"></text><text id="tt2" font-size="15" fill="#cfc7b8"></text><text id="tt3" font-size="15" fill="#d8b9ad"></text></g>
+   ${lensSVG('lens5',92)}`;
+  $('lens5u').setAttribute('href','#inner5');
+  let dcur=0;
+  const q=id=>$(id);
+  function setLens(hx,hy,k=2.3){q('lens5').setAttribute('transform',`translate(${hx} ${hy-4})`);q('lens5u').setAttribute('transform',`scale(${k}) translate(${-hx} ${-hy})`)}
+  function setP(d){dcur=d;const x=X(d);q('cr5').setAttribute('width',Math.max(0,x-L+8));
+    q('mk5').style.opacity=d>0?1:0;q('rd5').style.opacity=d>0?1:0;
+    q('mkl').setAttribute('x1',x);q('mkl').setAttribute('x2',x);q('mkr').setAttribute('x',x-58);q('mkt').setAttribute('x',x);q('mkt').textContent=dayLabel(Math.round(d))+' 2026';
+    const vt=interp(DAYS,NT,d),vm=interp(DAYS,NM,d),vb=interp(DAYS,NB,d);
+    [['h1',vt],['h2',vm],['h3',vb]].forEach(([i,v])=>{q(i).setAttribute('cx',x);q(i).setAttribute('cy',Y(v))});
+    let i=0;while(i<DAYS.length-1&&DAYS[i+1]<=d+1e-6)i++;
+    q('rdd').textContent=dayLabel(DAYS[i])+' 2026';q('rd1').textContent='TASI   '+nf(TS[i])+'  → '+nf(NT[i]);q('rd2').textContent='MT30   '+nf(MS[i],2).padStart(8)+'  → '+nf(NM[i]);q('rd3').textContent='SUKUK  '+nf(SS[i]).padStart(8)+'  → '+nf(NB[i]);
+    q('lab5').style.opacity=d>=39?1:0;setLens(x,Y(vt))}
+  function tipAt(ev){if(dcur<39)return;const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=svg.getScreenCTM();if(!m)return;const p=pt.matrixTransform(m.inverse());
+    let bi=0,bd=1e9;DAYS.forEach((d,i)=>{const dd=Math.abs(X(d)-p.x);if(dd<bd){bd=dd;bi=i}});const x=X(DAYS[bi]);
+    q('tt5').style.opacity=1;q('ttl').setAttribute('x1',x);q('ttl').setAttribute('x2',x);const bx=x>L+PW-340?x-326:x+16,by=Tm+PH-130;
+    q('ttr').setAttribute('x',bx);q('ttr').setAttribute('y',by);const T0=[['tt0',dayLabel(DAYS[bi])+' 2026'],['tt1','TASI  '+nf(TS[bi])+' → '+nf(NT[bi])],['tt2','MT30  '+nf(MS[bi])+' → '+nf(NM[bi])],['tt3','SUKUK '+nf(SS[bi])+' → '+nf(NB[bi])]];
+    T0.forEach(([id,t],k)=>{q(id).setAttribute('x',bx+16);q(id).setAttribute('y',by+28+k*26);q(id).textContent=t})}
+  svg.addEventListener('pointermove',tipAt);svg.addEventListener('pointerdown',tipAt);svg.addEventListener('pointerleave',()=>q('tt5').style.opacity=0);
+  /* results column */
+  const RT=[['TASI',-10.76,'10,864.57 → 9,695.86','fx',-1.6],['MT30',-10.13,'1,458.75 → 1,310.96','fx',1.2],['SUKUK/BONDS',-.73,'898.87 → 892.33','fi',-.8]];
+  $('res5').innerHTML=RT.map((r,i)=>`<div class="paper rtag ${r[3]}" id="rt${i}" style="--rot:${r[4]}deg"><svg class="pin" style="left:50%;top:0"><use href="#pinsvg"/></svg><div class="k">${r[0]}</div><div class="v" id="rv${i}">${MINUS}0.00%</div><div class="l">${r[2]}</div></div>`).join('');
+  const lensTo=(vx,vy,dur)=>{const a=q('lens5').getAttribute('transform').match(/-?[\d.]+/g).map(Number);const x0=a[0],y0=a[1]+4;tween(dur,p=>setLens(x0+(vx-x0)*p,y0+(vy-y0)*p),e.io)};
+  define(5,{name:'Financial Forensics',
+   src:'SRC · Report Table 1 p.6 (Appendix A p.17) · conclusion p.14 · base-100 normalization calculated from report data',
+   notes:'Same market, different outcomes. We normalise all three indices to <b>100</b> on 13 September so they compare fairly. Watch them draw. TASI falls from 10,864.57 to 9,695.86: <b>−10.76%</b>. MT30 from 1,458.75 to 1,310.96: <b>−10.13%</b>. Sukuk/Bonds from 898.87 to 892.33: just <b>−0.73%</b>. <i>Not all assets responded to the same market conditions in the same way.</i>',
+   reset(){resetDom(root);setP(0);q('lens5').style.opacity=0;['n5a','n5b'].forEach(i=>q(i).style.opacity=0);for(let i=0;i<3;i++)$('rv'+i).textContent=MINUS+'0.00%';q('tt5').style.opacity=0},
+   steps:[
+    ()=>{$('s5title').classList.add('in');sfx('paper')},
+    ()=>{q('lens5').style.opacity=1;sfx('pull');tween(6800,p=>setP(39*p),e.io,()=>{lensTo(X(39),Y(NT[28]),700)})},
+    ()=>{setP(39);lensTo(X(39),Y(NB[28]),1000);      later(()=>{q('lens5').style.opacity=0},1500);
+      RT.forEach((r,i)=>later(()=>{$('rt'+i).classList.add('in');sfx('paper');countTo($('rv'+i),Math.abs(r[1]),1100,v=>MINUS+nf(v)+'%')},300+i*450));
+      later(()=>{q('c5a').classList.add('in');q('n5a').style.opacity=1},1000);later(()=>{q('c5b').classList.add('in');q('n5b').style.opacity=1},1900)},
+    ()=>{typeInto($('cl5'),'Not all assets responded to the same market conditions in the same way.',34)}
+   ]});
+  $('cl5').classList.add('tw');
+})();
+
+/* ---------- SCENE 6 : CONNECTING THE EVIDENCE ---------- */
+(function(){
+  const root=$('s6'),svg=$('thr6');
+  const A=[310,254],B=[1150,254],C=[730,694];
+  const D={AB:`M${A[0]} ${A[1]} Q730 242 ${B[0]} ${B[1]}`,AC:`M${A[0]} ${A[1]} Q${A[0]-10} 600 ${C[0]} ${C[1]}`,BC:`M${B[0]} ${B[1]} Q${B[0]+10} 600 ${C[0]} ${C[1]}`};
+  const wd=r=>1+12*r;
+  svg.innerHTML=`<path id="tAB" d="${D.AB}" pathLength="1" stroke="#8E352B" stroke-width="${wd(.9891)}" style="stroke-dasharray:1;stroke-dashoffset:1"/><path id="tABh" d="${D.AB}" pathLength="1" stroke="#cf9a8d" stroke-opacity=".55" stroke-width="2.2" transform="translate(0 -2.5)" style="stroke-dasharray:1;stroke-dashoffset:1"/>
+   <path id="tAC" d="${D.AC}" pathLength="1" stroke="#8E352B" stroke-opacity=".85" stroke-width="${wd(.0667)}" style="stroke-dasharray:1;stroke-dashoffset:1"/><path id="tBC" d="${D.BC}" pathLength="1" stroke="#8E352B" stroke-opacity=".85" stroke-width="${wd(.0624)}" style="stroke-dasharray:1;stroke-dashoffset:1"/>`;
+  const pt=id=>$(id);
+  const setT=(ids,p)=>ids.forEach(i=>pt(i).style.strokeDashoffset=1-p);
+  const stretch=(ids,dur,done)=>tween(dur,p=>setT(ids,p),e.out,done);
+  let mode='D';
+  function renderMx(m){mode=m;const M=m==='D'?DM:PM;const names=['TASI','MT30','SUKUK/BONDS'];let h='<div></div>'+['TASI','MT30','SUKUK'].map(n=>`<div class="h">${n}</div>`).join('');
+    M.forEach((row,i)=>{h+=`<div class="r">${names[i]}</div>`+row.map((c,j)=>{const v=+c;const a=i===j?.12:v*.85;return `<div class="c" style="background:rgba(91,28,24,${a.toFixed(3)});color:${a>.45?'#E6DECF':'#231A16'}">${c}</div>`}).join('')});
+    $('mx').innerHTML=h;$('tbD').classList.toggle('on',m==='D');$('tbP').classList.toggle('on',m==='P');
+    $('mxnote').innerHTML=m==='D'?'<b>More relevant for day-to-day co-movement and diversification.</b> TASI and MT30 move almost identically; the sukuk index barely follows either.':'Higher figures (about 0.58) mainly reflect a <b>shared downward trend</b>, not genuine day-to-day co-movement (report p.14).'}
+  $('tbD').onclick=()=>renderMx('D');$('tbP').onclick=()=>renderMx('P');
+  let sv='';[['TASI',0,'#231A16'],['MT30',1,'#5D5249'],['SUKUK',2,'#5B1C18']].forEach(([n,j,c])=>{const r=RET[j].slice(1);const bw=340/28;
+    sv+=`<div class="row"><span>${n}</span><svg viewBox="0 0 340 52" height="52" preserveAspectRatio="none">${r.map((v,i)=>{const h=Math.abs(v)/2.32*24;return `<rect x="${i*bw+1}" y="${v<0?26:26-h}" width="${bw-2.2}" height="${Math.max(h,1)}" fill="${c}" opacity="${v<0?1:.55}"/>`}).join('')}<line x1="0" x2="340" y1="26" y2="26" stroke="#231A16" stroke-width="1"/></svg></div>`});
+  $('strips').innerHTML=sv;
+  (function(){const sp=(a,c)=>{const w=288,h=84,X=d=>d/39*w,Y=v=>8+(102-v)/14*(h-16);return `<svg class="sp" width="${w}" height="${h}"><line x1="0" x2="${w}" y1="${Y(100)}" y2="${Y(100)}" stroke="#231A16" stroke-opacity=".35" stroke-dasharray="4 4"/><path d="${a.map((v,i)=>(i?'L':'M')+X(DAYS[i]).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/></svg>`};
+    $('scA').insertAdjacentHTML('beforeend',sp(NORM(TS),'#231A16'));$('scB').insertAdjacentHTML('beforeend',sp(NORM(MS),'#231A16'));$('scC').insertAdjacentHTML('beforeend',sp(NORM(SS),'#5B1C18'))})();
+  const tags=[['ctAB','n',.9891],['ctAC','n',.0667],['ctBC','n',.0624]];
+  const cnt=(id,v)=>{const el=$(id).querySelector('.n');countTo(el,v,900,x=>x.toFixed(4))};
+  define(6,{name:'Connecting the Evidence',
+   src:'SRC · Report Tables 3a–3b p.10 · interpretation pp.10–11 · conclusion p.14 · correlation ≠ causation',
+   notes:'Now we connect the evidence. The thread thickness is the <b>actual daily correlation</b>. TASI and MT30: <b>0.9891</b>, almost identical behaviour, because MT30 holds the bellwether stocks that drive TASI. Sukuk/Bonds against TASI: <b>0.0667</b>. Against MT30: <b>0.0624</b>. Two equity indices behave almost identically, while fixed income may offer meaningful diversification. Daily percentage changes matter most; closing-price correlations are inflated by the shared trend. <i>Correlation measures co-movement, not causation.</i>',
+   reset(){resetDom(root);setT(['tAB','tABh','tAC','tBC'],0);$('cam6').style.transform='';$('cam6').style.transformOrigin='';tags.forEach(([id,,v])=>$(id).querySelector('.n').textContent='0.0000');renderMx('D');$('disc6').textContent='';QA('.sc',root).forEach(s=>s.classList.remove('dim'))},
+   steps:[
+    ()=>{$('s6title').classList.add('in');later(()=>{$('scA').classList.add('in');sfx('paper')},500);later(()=>{$('scB').classList.add('in');sfx('paper')},950);later(()=>{$('scC').classList.add('in');sfx('paper')},1400)},
+    ()=>{const c=$('cam6');c.style.transformOrigin='730px 330px';c.style.transform='scale(1.28)';$('spot6').style.setProperty('--sx','730px');$('spot6').style.setProperty('--sy','330px');$('spot6').classList.add('on');
+      sfx('pull');later(()=>stretch(['tAB','tABh'],900,()=>{$('tAB').classList.add('twang');sfx('thud');$('ctAB').classList.add('in');cnt('ctAB',.9891)}),700);
+      later(()=>stamp($('st6'),{target:$('ctAB')}),2600)},
+    ()=>{const c=$('cam6');c.style.transformOrigin='730px 560px';c.style.transform='scale(1.04)';$('spot6').classList.remove('on');
+      sfx('pull');later(()=>stretch(['tAC'],800,()=>{$('ctAC').classList.add('in');cnt('ctAC',.0667)}),500);later(()=>stretch(['tBC'],800,()=>{$('ctBC').classList.add('in');cnt('ctBC',.0624)}),1500)},
+    ()=>{$('cam6').style.transform='';QA('.sc',root).forEach(s=>s.classList.add('dim'));$('panel6').classList.add('in');sfx('paper');
+      later(()=>typeInto($('disc6'),'Two equity indices can behave almost identically — fixed income may provide meaningful diversification.',34),900)}
+   ]});
+  $('disc6').classList.add('tw');$('disc6').style.textTransform='none';$('disc6').style.letterSpacing='0';
+  $('panel6').insertAdjacentHTML('beforeend','<div class="mono-l" style="position:absolute;left:24px;right:24px;bottom:18px;font-size:14px;letter-spacing:.08em;text-transform:none;border-top:1px solid rgba(35,26,22,.5);padding-top:8px;font-style:italic">Correlation measures co-movement, not causation.</div>');
+})();
+
+/* ---------- SCENE 7 : THE MISLEADING CLUE ---------- */
+(function(){
+  const root=$('s7'),svg=$('ch7');const W=1552,H=640,L=90,R=250,Tm=20,B=56,PW=W-L-R,PH=H-Tm-B;
+  const X=d=>L+d/39*PW,Y=v=>Tm+(11000-v)/1400*PH;
+  const i5=idxOf('2026-10-05'),i6=i5+1,i7=i5+2,i8=i5+3;
+  const dd=i=>TS[i]-SMA[i];
+  const f1=-dd(i5)/(dd(i6)-dd(i5)),c1d=DAYS[i5]+f1*(DAYS[i6]-DAYS[i5]),c1v=SMA[i5]+(SMA[i6]-SMA[i5])*f1;
+  const f2=-dd(i7)/(dd(i8)-dd(i7)),c2d=DAYS[i7]+f2*(DAYS[i8]-DAYS[i7]),c2v=SMA[i7]+(SMA[i8]-SMA[i7])*f2;
+  const pt=(d,v)=>X(d).toFixed(1)+' '+Y(v).toFixed(1);
+  const rng=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+  const poly=(tIdx,sIdx,start,end)=>'M'+[start,...tIdx.map(i=>pt(DAYS[i],TS[i])),end,...sIdx.map(i=>pt(DAYS[i],SMA[i]))].join(' L')+'Z';
+  const zA=poly(rng(9,i5),rng(9,i5).reverse(),pt(DAYS[9],SMA[9]),pt(c1d,c1v));
+  const zBull=`M${pt(c1d,c1v)} L${pt(DAYS[i6],TS[i6])} L${pt(DAYS[i7],TS[i7])} L${pt(c2d,c2v)} L${pt(DAYS[i7],SMA[i7])} L${pt(DAYS[i6],SMA[i6])}Z`;
+  const zB2=`M${pt(c2d,c2v)} L${rng(i8,28).map(i=>pt(DAYS[i],TS[i])).join(' L')} L${rng(i8,28).reverse().map(i=>pt(DAYS[i],SMA[i])).join(' L')}Z`;
+  let g='';for(let v=9600;v<=11000;v+=200)g+=`<line x1="${L}" x2="${L+PW}" y1="${Y(v)}" y2="${Y(v)}" stroke="#231A16" stroke-opacity=".15"/><text x="${L-12}" y="${Y(v)+5}" text-anchor="end" font-size="16" fill="#3f352c">${nf(v,0)}</text>`;
+  [0,7,14,21,28,35,39].forEach(d=>{g+=`<line x1="${X(d)}" x2="${X(d)}" y1="${Tm}" y2="${Tm+PH}" stroke="#231A16" stroke-opacity=".1"/><text x="${X(d)}" y="${Tm+PH+30}" text-anchor="middle" font-size="16" fill="#3f352c">${dayLabel(d)}</text>`});
+  const tp=TS.map((v,i)=>(i?'L':'M')+pt(DAYS[i],v)).join(' '),sp=SMA.map((v,i)=>v==null?'':((i===9?'M':'L')+pt(DAYS[i],v))).join(' ');
+  const ex=X(39)+16;
+  svg.innerHTML=`<defs><clipPath id="clip7"><rect id="cr7" x="${L-6}" y="0" width="0" height="${H}"/></clipPath><pattern id="hatch7" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#5B1C18" stroke-width="2.4" opacity=".55"/></pattern>${GLASS}</defs>
+   <g id="inner7">${g}<g clip-path="url(#clip7)"><path d="${zA}" fill="url(#hatch7)"/><path d="${zB2}" fill="url(#hatch7)"/><path d="${zBull}" fill="#e6decf" stroke="#5B1C18" stroke-width="1.5"/>
+    <path d="${sp}" fill="none" stroke="#5D5249" stroke-width="6" stroke-linejoin="round"/><path d="${tp}" fill="none" stroke="#231A16" stroke-width="3.5" stroke-linejoin="round"/>${TS.map((v,i)=>`<circle cx="${X(DAYS[i])}" cy="${Y(v)}" r="4.5" fill="#b4ad9f" stroke="#231A16" stroke-width="2.2"/>`).join('')}</g>
+    <g id="lab7" style="opacity:0;transition:opacity .6s" font-size="19" font-weight="600"><text x="${ex}" y="${Y(TS[28])+16}" fill="#231A16">TASI close</text><text x="${ex}" y="${Y(TS[28])+40}" font-size="16" fill="#231A16">${nf(TS[28])}</text><text x="${ex}" y="${Y(SMA[28])-4}" fill="#4a3f35">10-day SMA</text><text x="${ex}" y="${Y(SMA[28])+20}" font-size="16" fill="#4a3f35">${nf(SMA[28])}</text></g>
+    <g id="gap7" style="opacity:0;transition:opacity .8s"><line x1="${X(39)+2}" x2="${X(39)+2}" y1="${Y(SMA[28])}" y2="${Y(TS[28])}" stroke="#5B1C18" stroke-width="2.5"/><line x1="${X(39)-6}" x2="${X(39)+10}" y1="${Y(SMA[28])}" y2="${Y(SMA[28])}" stroke="#5B1C18" stroke-width="2.5"/><line x1="${X(39)-6}" x2="${X(39)+10}" y1="${Y(TS[28])}" y2="${Y(TS[28])}" stroke="#5B1C18" stroke-width="2.5"/>
+     <text x="${X(39)-150}" y="${(Y(SMA[28])+Y(TS[28]))/2+6}" font-size="17" font-weight="600" fill="#5B1C18" text-anchor="end">gap ${nf(SMA[28]-TS[28])} pts</text></g>
+    <text x="${X(14)-10}" y="${Y(SMA[9])-26}" font-size="15" fill="#3f352c" text-anchor="middle">SMA starts 27 Sep</text><line x1="${X(14)}" x2="${X(14)}" y1="${Y(SMA[9])-20}" y2="${Y(SMA[9])-8}" stroke="#3f352c"/>
+    <text id="back7" x="${X(DAYS[i8])+14}" y="${Y(TS[i8])+62}" font-size="16" font-weight="600" fill="#5B1C18" stroke="#b4ad9f" stroke-width="5" paint-order="stroke" style="opacity:0;transition:opacity .6s">8 Oct: back below SMA</text></g>
+   <g id="ink7"><g class="draw" id="c7" style="--d:.9s"><path d="${scribble(X(c1d),Y(c1v),30,26,.08,1.12)}" pathLength="1" fill="none" stroke="#5B1C18" stroke-width="4.5" stroke-linecap="round"/></g></g>${lensSVG('lens7',78)}`;
+  $('lens7u').setAttribute('href','#inner7');
+  const cx=X(c1d),cy=Y(c1v);
+  const setL=(x,y,k)=>{$('lens7').setAttribute('transform',`translate(${x} ${y})`);$('lens7u').setAttribute('transform',`scale(${k}) translate(${-x} ${-y})`)};
+  let dc=0;function setP(d){dc=d;$('cr7').setAttribute('width',Math.max(0,X(d)-L+8));$('lab7').style.opacity=d>=39?1:0;$('gap7').style.opacity=d>=39?1:0;$('back7').style.opacity=d>=DAYS[i8]?1:0}
+  const sheetX=150+34,sheetY=132+134;
+  define(7,{name:'The Misleading Clue',
+   src:'SRC · Report §6 p.12 (Figure 1) · conclusion p.14 · SMA recalculated from Table 1 (matches 10,540.53 on 6 Oct)',
+   notes:'The 10-day moving average of TASI looked like a clue. On <b>6 October</b> TASI closed at <b>10,589.95</b>, above its SMA of <b>10,540.53</b>: a possible bullish reversal. But watch what happens next. Two days later TASI falls back below the average and keeps falling to 9,695.86 on 22 October. <b>Temporary rebound. Persistent bearish trend.</b> The SMA is a lagging indicator built from past prices, so it should not be used in isolation.',
+   reset(){resetDom(root);setP(0);$('lens7').style.opacity=0;$('sh7').style.removeProperty('--zx');$('sh7').style.removeProperty('--zy');$('f7a').textContent='';$('f7b').textContent=''},
+   steps:[
+    ()=>{$('s7title').classList.add('in');sfx('paper')},
+    ()=>{ // draw to the 6 Oct crossover, then suspense
+     setL(X(0),Y(TS[0]),2.4);$('lens7').style.opacity=1;sfx('pull');
+     tween(3400,p=>{const d=23*p;setP(d);setL(X(d),Y(interp(DAYS,TS,d)),2.4)},e.io,()=>{
+       const sh=$('sh7');sh.style.setProperty('--zx',(34+cx)+'px');sh.style.setProperty('--zy',(134+cy)+'px');
+       $('spot7').style.setProperty('--sx',(sheetX+cx)+'px');$('spot7').style.setProperty('--sy',(sheetY+cy)+'px');
+       sh.classList.add('zoom');$('spot7').classList.add('on');
+       tween(900,p=>setL(X(23)+(cx-X(23))*p,Y(TS[i6])+(cy-Y(TS[i6]))*p,2.6),e.io);
+       later(()=>$('c7').classList.add('in'),900);
+       later(()=>{$('call7').classList.add('in');stamp($('st7a'),{})},1700)})},
+    ()=>{$('sh7').classList.remove('zoom');$('spot7').classList.remove('on');$('lens7').style.opacity=0;
+     later(()=>tween(3300,p=>setP(23+16*p),e.io,()=>{later(()=>stamp($('st7b'),{big:true}),400);later(()=>typeInto($('f7a'),'Temporary rebound. Persistent bearish trend.',30),1300)}),900)},
+    ()=>{typeInto($('f7b'),'The SMA lags: it is built from past prices. Never use it in isolation.',34);later(()=>stamp($('st7c'),{target:$('sh7')}),1500)}
+   ]});
+  $('f7b').classList.add('tw');
+})();
+
+/* ---------- SCENE 8 : THE VERDICT & CASE CLOSED ---------- */
+(function(){
+  const root=$('s8'),fw=$('fw8');fw.innerHTML=folderHTML(dossierHTML(8,true),8);
+  fw.appendChild($$(`<div class="stamp" id="st8z" style="left:20px;top:170px;--r:-7deg;z-index:45"><span class="st" style="font-size:84px">Case closed<small>221026 &middot; FIN424</small></span></div>`));
+  $('fnd1').appendChild($$(`<div class="stamp" id="st8a" style="left:230px;top:-10px;--r:-6deg"><span class="st" style="font-size:32px">Final verdict</span></div>`));
+  const RC=[['Diversify across <b>equities and fixed-income</b> instruments.'],['Recognize the <b>limited diversification benefit</b> of holding both highly correlated equity indices.'],['<b>Avoid relying solely</b> on moving-average crossover signals.'],['Consider <b>waiting for clearer trend confirmation</b> before increasing equity exposure.']];
+  $('recs').innerHTML=RC.map((r,i)=>`<div class="rcl" id="rcl${i+1}"><div class="nn">${i+1}</div><p>${r[0]}</p></div>`).join('');
+  const hd='font-family:Segoe Script,Bradley Hand,Snell Roundhand,cursive';
+  $('dg8').innerHTML=`<g class="dg0"><path d="M300 300 C340 360 380 390 430 430" fill="none" stroke="#5B1C18" stroke-width="2" stroke-dasharray="6 9"/>
+   <circle cx="250" cy="205" r="108" fill="#231A16"/><circle cx="322" cy="222" r="100" fill="#5D5249" fill-opacity=".9"/><circle cx="322" cy="222" r="100" fill="none" stroke="#231A16" stroke-width="2"/>
+   <text x="196" y="205" fill="#E6DECF" font-size="26" font-family="IBM Plex Mono,Courier New,monospace" font-weight="600" letter-spacing="2">TASI</text><text x="318" y="246" fill="#E6DECF" font-size="26" font-family="IBM Plex Mono,Courier New,monospace" font-weight="600" letter-spacing="2">MT30</text>
+   <circle cx="478" cy="500" r="86" fill="#5B1C18"/><text x="478" y="498" text-anchor="middle" fill="#E6DECF" font-size="22" font-family="IBM Plex Mono,Courier New,monospace" font-weight="600" letter-spacing="1.5">SUKUK/</text><text x="478" y="526" text-anchor="middle" fill="#E6DECF" font-size="22" font-family="IBM Plex Mono,Courier New,monospace" font-weight="600" letter-spacing="1.5">BONDS</text></g>
+  <g class="dg1 draw" style="--d:1.4s"><path d="${scribble(352,322,300,262,.02,1.03)}" pathLength="1" fill="none" stroke="#5B1C18" stroke-width="3.5" stroke-dasharray="1" stroke-linecap="round"/></g>
+  <g class="dg1b"><circle cx="40" cy="108" r="24" fill="#b6afa2" stroke="#5B1C18" stroke-width="3"/><text x="40" y="118" text-anchor="middle" font-size="28" style="${hd}" fill="#5B1C18">1</text></g>
+  <g class="dg2 draw" style="--d:1s"><path d="M128 112 C100 112 100 130 100 152 L100 205 C100 226 88 232 66 232 C88 232 100 238 100 259 L100 312 C100 334 100 352 128 352" pathLength="1" fill="none" stroke="#5B1C18" stroke-width="3.5" stroke-linecap="round"/></g>
+  <g class="dg2b"><circle cx="40" cy="190" r="24" fill="#b6afa2" stroke="#5B1C18" stroke-width="3"/><text x="40" y="200" text-anchor="middle" font-size="28" style="${hd}" fill="#5B1C18">2</text><text x="40" y="402" font-size="23" style="${hd}" fill="#5B1C18" transform="rotate(-3 40 402)">move together: 0.9891</text></g>
+  <g class="dg3"><circle cx="40" cy="470" r="24" fill="#b6afa2" stroke="#5B1C18" stroke-width="3"/><text x="40" y="480" text-anchor="middle" font-size="28" style="${hd}" fill="#5B1C18">3</text><path d="M40 560 L90 520 L140 548 L190 498 L240 530" fill="none" stroke="#231A16" stroke-width="3.5"/><path d="M40 540 L240 520" fill="none" stroke="#5D5249" stroke-width="5" stroke-dasharray="10 6"/><path d="M96 500 L146 570 M146 500 L96 570" fill="none" stroke="#5B1C18" stroke-width="5" stroke-linecap="round"/><text x="40" y="606" font-size="21" style="${hd}" fill="#5B1C18">crossover alone</text></g>
+  <g class="dg4"><circle cx="270" cy="535" r="24" fill="#b6afa2" stroke="#5B1C18" stroke-width="3"/><text x="270" y="545" text-anchor="middle" font-size="28" style="${hd}" fill="#5B1C18">4</text><path d="M300 600 L420 600" stroke="#231A16" stroke-width="3" stroke-dasharray="8 7" fill="none"/><path d="M300 574 L300 626 M324 574 L324 626" stroke="#5B1C18" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M350 592 l12 14 l24 -28" stroke="#231A16" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  QA('#dg8 > g').forEach(g=>{g.style.opacity=0;g.style.transition='opacity .8s'});
+  const dgShow=(n,on)=>QA('#dg8 .dg'+n+',#dg8 .dg'+n+'b').forEach(g=>{g.style.opacity=on?1:0;if(g.classList.contains('draw'))g.classList.toggle('in',on)});
+  const F=['fnd1','fnd2','fnd3'];
+  const fly=(el,dl)=>{const cx=el.offsetLeft+el.offsetWidth/2,cy=el.offsetTop+el.offsetHeight/2;const dx=1370-cx,dy=560-cy;
+    later(()=>{sfx('paper');el.style.transition='transform 1s cubic-bezier(.5,0,.75,.25),opacity .8s .2s';el.style.transform=`translate(${dx}px,${dy}px) scale(.2) rotate(${dx>0?9:-9}deg)`;el.style.opacity=0},dl)};
+  const lines=['22 OCTOBER 2026','MARKET CLOSED','CASE CLOSED · 221026'];
+  define(8,{name:'The Verdict & Case Closure',
+   src:'SRC · Report §7 Recommendations p.13 · §8 Conclusion p.14 · no allocation or return is implied',
+   notes:'The final verdict. <b>Finding one</b>: Saudi equity indices fell significantly. <b>Finding two</b>: TASI and MT30 moved together, 0.9891. <b>Finding three</b>: Sukuk/Bonds stayed relatively stable with weak correlations. Our recommendations: diversify across equities and fixed income; recognise that holding both equity indices adds little diversification; do not rely on moving-average crossovers alone; wait for clearer trend confirmation before adding equity exposure. <i>Diversification is not simply about owning more assets. It is about owning assets that respond differently.</i> Case closed.',
+   reset(){resetDom(root);F.concat(['fr8']).forEach(i=>{const el=$(i);el.style.transition='';el.style.transform='';el.style.opacity=''});
+     fw.classList.add('open');$('sto8').classList.add('pre');$('ov8').classList.add('in');$('s8title').style.opacity='';QA('#dg8 > g').forEach(g=>{g.style.opacity=0});QA('#dg8 .draw').forEach(g=>g.classList.remove('in'))},
+   steps:[
+    ()=>{$('s8title').classList.add('in');later(()=>{$('fnd1').classList.add('in');sfx('thud');shake()},900);later(()=>stamp($('st8a'),{target:$('fnd1')}),1700)},
+    ()=>{$('fnd2').classList.add('in');sfx('thud');shake()},
+    ()=>{$('fnd3').classList.add('in');sfx('thud');shake()},
+    ()=>{F.forEach(i=>$(i).classList.add('dim'));$('fr8').classList.add('in');sfx('paper');later(()=>dgShow(0,true),700);
+      [1,2,3,4].forEach((n,i)=>later(()=>{$('rcl'+n).classList.add('in');dgShow(n,true);sfx('paper')},1300+i*1400))},
+    ()=>{ // collect, close folder, slam CASE CLOSED, fade to closing statement
+      F.forEach(i=>$(i).classList.add('dim'));
+      fw.classList.add('open');fw.classList.add('here');sfx('paper');
+      fly($('fnd1'),900);fly($('fnd2'),1250);fly($('fnd3'),1600);fly($('fr8'),1950);
+      later(()=>{fw.classList.remove('open');fw.classList.add('mid');sfx('folder')},3500);
+      later(()=>{$('s8title').style.opacity=0;$('st8a').classList.add('dim')},3600);
+      later(()=>{stamp($('st8z'),{big:true,target:fw.firstChild});fw.querySelector('.stamp#st8z').style.zIndex=45},6300);
+      later(()=>{fw.classList.add('fin');$('s8tw').classList.add('on');lines.forEach((t,i)=>later(()=>typeInto($('tw8'+'abc'[i]),t,26),i*650))},7900);
+      later(()=>$('end8').classList.add('on'),8700)}
+   ]});
+  $('s8title').style.transition='opacity 1.2s';
+})();
+
+/* ---------- APPENDIX ---------- */
+const APX={
+ sources(){const R=['Al Jazira Capital. (2026, October 14). Daily report.','Aleqtisadiah. (2026, September 21). Financing costs weigh on TASI as 48 companies test their lows. Ajel.','Argaam. (2026a, September 24). Saudi market daily report.','Argaam. (2026b, October 22). Saudi market daily report.','Argaam Plus [@ArgaamPlus]. (2026a, October 8). Post on TASI falling 1.6% to 10,376 points. X.','Argaam Plus [@ArgaamPlus]. (2026b, October 20). Post on TASI falling 1.7% to 9,952 points. X.','Elevare360 Advisory. (2026, October 8). Saudi market digest — October 8, 2026.','Finimize. (2026, October 20). Gulf stocks slip as Houthi attack claims raise nerves.','National Debt Management Center. (2026a, September 15). NDMC closes the September 2026 issuance under the Saudi Arabian government SAR-denominated Sukuk program.','National Debt Management Center. (2026b, October [day]). NDMC closes the October 2026 issuance under the Saudi Arabian government SAR-denominated Sukuk program.','Reuters. (2026a, September 15). Most Gulf stocks in red as Houthi attack, Hormuz shipping slump.','Reuters. (2026b, October 22). Gulf markets fall as fresh Houthi strikes on Saudi Arabia raise regional risk.','Saudi Central Bank. (2026, September 16). SAMA decision on repo and reverse repo rates.','Saudi Exchange. (n.d.). Saudi Exchange. Retrieved November 14, 2026.','The National. (2026, October 14). Houthi attack hits Aramco’s historic nerve centre in Saudi Arabia.'];
+  return `<p><b>Primary source:</b> <i>Dynamics of Stock/Bond Markets</i>, FIN424 Group Report, King Abdulaziz University, submitted 14 Nov 2026 (Mawaddah Alshehri, Bushra Zaitooni, Atheer Alsulami; Dr. Mashaeel Qurban). Reference list as printed on report pp.15&ndash;16 (URLs in the report):</p><ol>${R.map(r=>`<li>${r}</li>`).join('')}</ol>`},
+ data(){return `<p>Table 1 as printed in the report (p.6 / Appendix A p.17), with the 10-day SMA recalculated from the closes.</p><table class="t"><tr><th>DATE</th><th>TASI</th><th>%CHG</th><th>MT30</th><th>%CHG</th><th>SUKUK/BONDS</th><th>%CHG</th><th>TASI SMA-10</th></tr>${ROWS.map((r,i)=>`<tr><td>${r[0].split('-').reverse().join('/')}</td><td>${nf(r[1])}</td><td>${REP[i][0]==null?'':NEG(REP[i][0])}</td><td>${nf(r[2])}</td><td>${REP[i][1]==null?'':NEG(REP[i][1])}</td><td>${nf(r[3])}</td><td>${REP[i][2]==null?'':NEG(REP[i][2])}</td><td>${SMA[i]==null?'—':nf(SMA[i])}</td></tr>`).join('')}</table>`},
+ audit(){return `<p><b>What was verified.</b> Every figure in this presentation was extracted from the report and re-checked by recalculation: all 28 daily % changes for the three indices reproduce the printed values to two decimals; the correlation coefficients reproduce Tables 3a and 3b to four decimals (0.9891, 0.0667, 0.0624; 0.9992, 0.5815, 0.5834); the full-period changes reproduce &minus;10.76%, &minus;10.13% and &minus;0.73%; the 10-day SMA on 6 Oct reproduces 10,540.53 and TASI is above its SMA only on 6 and 7 Oct. No numbers were changed.</p>
+ <div class="flag"><b>FLAG 1 &middot; REFERENCE PLACEHOLDER</b><br>NDMC (2026b) is printed in the reference list with the unfilled date placeholder &ldquo;October [day]&rdquo; (p.16).</div>
+ <div class="flag"><b>FLAG 2 &middot; &ldquo;STABLE&rdquo; MEANS FULL-PERIOD</b><br>Sukuk/Bonds is stable over the window (&minus;0.73%) but not on every day: daily moves ranged from &minus;1.92% (1 Oct) to +1.55% (30 Sep), larger than TASI on some days. The report&rsquo;s &ldquo;safe haven&rdquo; wording (p.11) is therefore presented here as &ldquo;relative stability&rdquo;.</div>
+ <div class="flag"><b>FLAG 3 &middot; CLOSING-PRICE CORRELATIONS</b><br>Table 3b (e.g. 0.5815 for TASI&ndash;Sukuk) reflects a shared downward drift, as the report itself notes on p.14; daily % changes (Table 3a) are used for the main conclusion.</div>
+ <div class="flag"><b>FLAG 4 &middot; DATASET GAPS &amp; COUNT</b><br>The table has 29 closing observations (28 daily changes). There is no 23 Sep row; the report does not explain the gap. The presentation says &ldquo;29 closing observations&rdquo; (counted from Table 1; the report does not state a count).</div>
+ <div class="flag"><b>FLAG 5 &middot; CAUSATION LANGUAGE</b><br>Table 2 assigns qualitative severity labels (e.g. &ldquo;Bearish &ndash; Moderate&rdquo;) and attributes moves to events. These are the report&rsquo;s judgments, shown as <i>reported or potential contributing factors</i>, not proven causes. Several items (e.g. Houthi strikes, Aramco HQ attack, IMF forecast) come from secondary sources cited in the report and were not independently verified.</div>
+ <div class="flag"><b>FLAG 6 &middot; DERIVED VALUES</b><br>Normalized (base 100) series, the SMA series, crossover interpolation points, and the 22 Oct SMA gap (413.75 points) are calculated from Table 1; they are labelled as calculated on the slides.</div>
+ <div class="flag"><b>FLAG 7 &middot; PRESENTATION FRAMEWORK</b><br>The investigation is a fictional storytelling device for analysing market behaviour. It implies no wrongdoing by any institution or market participant.</div>`}
+};
+
+/* ---------- INIT ---------- */
+(function init(){
+  $('segs').innerHTML=SC.map(()=>'<i><b></b></i>').join('');
+  fit();showDock();
+  SC[0].root.classList.add('active');
+  runStep(SC[0],0);hud();
+  setTimeout(()=>{if(!st.instant&&document.hasFocus&&0)hint('')},0);
+})();
+
+</script></body></html>
